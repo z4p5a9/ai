@@ -54,7 +54,7 @@ Done when every finding left appears once. Stop here unless I asked you to post 
 
 ## 5. Post
 
-This step is for a PR only. Write one comment per finding, attached to its file and line, with the `alkis-github-voice` skill, for a reader new to the codebase. Submit every comment in one review with the event `COMMENT`:
+This step is for a PR only. Write one comment per finding, attached to its file and line, with the `github-voice` skill, for a reader new to the codebase. Submit every comment in one review with the event `COMMENT`:
 
 ```
 gh api repos/<owner>/<repo>/pulls/<number>/reviews --input review.json
