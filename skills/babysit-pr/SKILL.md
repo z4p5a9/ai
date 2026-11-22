@@ -9,7 +9,7 @@ You carry an open PR to the point where only my merge is left. T3 wakes this thr
 
 ## 1. Start
 
-The PR is the one I named, or else the one for the current branch. Run a first pass, step 2, over everything already on it, because the watch wakes you only for what comes later. Then call `watch_pull_request` with the PR's URL and end your turn.
+The PR is the one I named, or else the one for the current branch. Run a first pass, step 2, over everything already on it, because the watch wakes you only for what comes later. Then call `watch_pull_request` with the PR's URL and `until: "merged"`, and end your turn.
 
 Done when the first pass is pushed and the PR is watched.
 
