@@ -27,10 +27,10 @@ type Thread = {
   comments: { nodes: Commented[]; pageInfo: { hasNextPage: boolean; endCursor: string } }
 }
 
-// A failure whose message is the whole story, printed without a stack trace.
 class Failure extends Error {}
 
 const commentFields = "id url body author { __typename login } viewerDidAuthor reactionGroups { content viewerHasReacted }"
+const deletedAccountLogin = "ghost"
 const usage = "usage: node pr-comments.ts collect [pr] | history [pr] | reply <id> < body.md | react <id>"
 
 function gh(args: string[]) {
@@ -48,9 +48,9 @@ function graphql(query: string, variables: Record<string, string | undefined>) {
   return JSON.parse(gh(args)).data
 }
 
-// Returns every node of `connection` on the node `nodeId`, starting after `cursor`.
-function getConnection<T>(nodeId: string, type: string, connection: string, fields: string, cursor?: string): T[] {
+function getAllNodes<T>(nodeId: string, type: string, connection: string, fields: string, after?: string): T[] {
   const nodes: T[] = []
+  let cursor = after
   do {
     const page = graphql(
       `query($id: ID!, $cursor: String) { node(id: $id) { ... on ${type} { ${connection}(first: 100, after: $cursor) { pageInfo { hasNextPage endCursor } nodes { ${fields} } } } } }`,
@@ -63,7 +63,7 @@ function getConnection<T>(nodeId: string, type: string, connection: string, fiel
 }
 
 function getThreads(pullRequestId: string) {
-  const threads = getConnection<Thread>(
+  const threads = getAllNodes<Thread>(
     pullRequestId,
     "PullRequest",
     "reviewThreads",
@@ -74,7 +74,7 @@ function getThreads(pullRequestId: string) {
     comments: comments.pageInfo.hasNextPage
       ? [
           ...comments.nodes,
-          ...getConnection<Commented>(thread.id, "PullRequestReviewThread", "comments", commentFields, comments.pageInfo.endCursor),
+          ...getAllNodes<Commented>(thread.id, "PullRequestReviewThread", "comments", commentFields, comments.pageInfo.endCursor),
         ]
       : comments.nodes,
   }))
@@ -84,9 +84,8 @@ function isUntriaged(comment: Commented) {
   return !comment.viewerDidAuthor && !comment.reactionGroups.some((group) => group.content === "ROCKET" && group.viewerHasReacted)
 }
 
-// A deleted account has a null author, which GitHub shows as "ghost".
 function toAuthor(author: Author) {
-  return { author: author?.login ?? "ghost", bot: author?.__typename === "Bot" }
+  return { author: author?.login ?? deletedAccountLogin, bot: author?.__typename === "Bot" }
 }
 
 function collect(pullRequest?: string) {
@@ -107,22 +106,20 @@ function collect(pullRequest?: string) {
         thread: thread.comments.map((context) => ({ ...toAuthor(context.author), body: context.body })),
       })),
     )
-  const reviews = getConnection<Commented>(pullRequestId, "PullRequest", "reviews", commentFields)
+  const reviews = getAllNodes<Commented>(pullRequestId, "PullRequest", "reviews", commentFields)
     .filter((review) => review.body.trim() && isUntriaged(review))
     .map((review) => ({ id: review.id, surface: "review", ...toAuthor(review.author), url: review.url, body: review.body }))
-  const conversation = getConnection<Commented>(pullRequestId, "PullRequest", "comments", commentFields)
+  const conversation = getAllNodes<Commented>(pullRequestId, "PullRequest", "comments", commentFields)
     .filter(isUntriaged)
     .map((comment) => ({ id: comment.id, surface: "conversation", ...toAuthor(comment.author), url: comment.url, body: comment.body }))
 
   console.log(JSON.stringify([...threads, ...reviews, ...conversation], null, 2))
 }
 
-// Later rounds of review judge new comments against what earlier rounds asked for and the code
-// each round saw.
 function history(pullRequest?: string) {
   const pullRequestId = gh(["pr", "view", ...(pullRequest ? [pullRequest] : []), "--json", "id", "--jq", ".id"]).trim()
 
-  const reviews = getConnection<Commented & { submittedAt: string | null; commit: { oid: string } | null }>(
+  const reviews = getAllNodes<Commented & { submittedAt: string | null; commit: { oid: string } | null }>(
     pullRequestId,
     "PullRequest",
     "reviews",
@@ -165,7 +162,7 @@ function reply(commentId: string) {
   ).node
 
   let url: string
-  let reacted = [commentId]
+  let answered = [commentId]
   let botThreadId: string | undefined
   if (node.__typename === "PullRequestReviewComment") {
     const thread = getThreads(node.pullRequest.id).find((thread) => thread.comments.some((comment) => comment.id === commentId))
@@ -174,10 +171,7 @@ function reply(commentId: string) {
       "mutation($thread: ID!, $body: String!) { addPullRequestReviewThreadReply(input: { pullRequestReviewThreadId: $thread, body: $body }) { comment { url } } }",
       { thread: thread.id, body },
     ).addPullRequestReviewThreadReply.comment.url
-    // One reply answers the whole thread, so every comment in it still waiting for triage gets the
-    // ROCKET.
-    reacted = [...new Set([commentId, ...thread.comments.filter(isUntriaged).map((comment) => comment.id)])]
-    // A thread a person started stays open for them to resolve.
+    answered = [...new Set([commentId, ...thread.comments.filter(isUntriaged).map((comment) => comment.id)])]
     if (thread.comments[0].author?.__typename === "Bot") botThreadId = thread.id
   } else if (node.__typename === "PullRequestReview" || node.__typename === "IssueComment") {
     // GitHub has no reply button on a review body or a conversation comment, so the reply links to
@@ -192,7 +186,7 @@ function reply(commentId: string) {
 
   let step = "adding the reaction"
   try {
-    for (const id of reacted) react(id)
+    for (const id of answered) react(id)
     step = "resolving the thread"
     if (botThreadId)
       graphql("mutation($thread: ID!) { resolveReviewThread(input: { threadId: $thread }) { clientMutationId } }", {
