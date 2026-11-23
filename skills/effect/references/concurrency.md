@@ -6,18 +6,18 @@ Use this when forking fibers, managing scopes and finalizers, making a region un
 
 Which fork to use follows from who owns the fiber's lifetime.
 
-- `Effect.forkChild` makes a child of the current fiber. It is interrupted when the parent ends, so it is for work that belongs to one call, such as a test forking the code under test.
+- `Effect.forkChild` makes a child of the current fiber. Effect interrupts it when the parent ends, so it is for work that belongs to one call, such as a test forking the code under test.
 - `Effect.forkScoped` binds the fiber to the enclosing `Scope`. It is for background work owned by a layer, which ends when the layer's scope closes.
 - `Effect.forkIn(scope)` binds the fiber to a scope captured earlier. A service method that starts work in the service's lifetime captures `Scope` in `make` with `yield* Effect.scope` and forks into it. The scope never appears in the service interface.
 - `Effect.forkDetach` attaches the fiber to the global scope, so it outlives the caller. It is for work that nothing owns, which is rare and deliberate.
 
-A group of fibers with one lifetime is a `FiberSet`, or a `FiberMap` when each fiber is looked up by key, such as one worker per session. Closing their scope interrupts all of them, and a `FiberMap` drops finished fibers on its own.
+A group of fibers with one lifetime is a `FiberSet`, or a `FiberMap` when you look up each fiber by key, such as one worker per session. Closing their scope interrupts all of them, and a `FiberMap` drops finished fibers on its own.
 
 The caller gets the result back with `Fiber.join`, which fails when the fiber failed, or `Fiber.await`, which returns the `Exit` for inspection.
 
 ## Scopes and finalizers
 
-A resource is acquired with `Effect.acquireRelease(acquire, release)`. The release runs when the surrounding scope closes, whether the work succeeded, failed, or was interrupted. A resource used within one call is bracketed with `Effect.acquireUseRelease(acquire, use, release)`, which needs no scope. Cleanup that has no acquire step, such as unregistering from a set, is `Effect.addFinalizer((exit) => ...)`.
+Acquire a resource with `Effect.acquireRelease(acquire, release)`. The release runs when the surrounding scope closes, whether the work succeeded, failed, or ended by interruption. Bracket a resource used within one call with `Effect.acquireUseRelease(acquire, use, release)`, which needs no scope. Cleanup that has no acquire step, such as unregistering from a set, is `Effect.addFinalizer((exit) => ...)`.
 
 Whoever opens the scope owns the resource. A service that acquires something in `make` owns it for the layer's lifetime, because `Layer.effect` builds `make` inside the layer's scope and closes that scope when the layer is released. That is why `Scope` never shows up as a requirement of a layer. A single workflow that needs a resource for its own duration wraps itself in `Effect.scoped`, which closes the scope when the workflow ends.
 
@@ -46,7 +46,7 @@ const advance = Effect.fn("Head.advance")(function* (next: TransactionId) {
 }, Effect.uninterruptible);
 ```
 
-When one part of the region should stay interruptible, such as code supplied by the caller, `Effect.uninterruptibleMask((restore) => ...)` makes the whole region uninterruptible and `restore(effect)` makes that effect interruptible again inside it.
+When one part of the region should stay interruptible, such as code the caller supplies, `Effect.uninterruptibleMask((restore) => ...)` makes the whole region uninterruptible and `restore(effect)` makes that effect interruptible again inside it.
 
 ```ts
 return yield* Effect.uninterruptibleMask((restore) =>
@@ -67,7 +67,7 @@ State that more than one fiber can touch lives in the Effect primitive whose sem
 
 - `Ref` holds a value. `Ref.modify` reads and replaces in one step and returns something from the old value, which is the atomic form of check then set.
 - `SubscriptionRef` holds a value that consumers also watch. `SubscriptionRef.changes` is a stream of every new value.
-- `Deferred` is a one shot signal, completed once with `Deferred.succeed` or `Deferred.fail` and waited on with `Deferred.await`.
+- `Deferred` is a one shot signal. `Deferred.succeed` or `Deferred.fail` completes it once, and `Deferred.await` waits on it.
 - `Semaphore` hands out permits. `Semaphore.make(1)` with `withPermits(1)` serializes a critical section, and a larger count bounds how many fibers run it at once.
 - `Latch` is a gate. `Latch.close` blocks fibers at `Latch.whenOpen` until `Latch.open`.
 - `Queue` hands items from producers to consumers, each item to one consumer. `Queue.bounded` applies backpressure when full, `Queue.sliding` drops the oldest, `Queue.dropping` drops the newest.
@@ -75,7 +75,7 @@ State that more than one fiber can touch lives in the Effect primitive whose sem
 
 State that only the current fiber touches, such as a loop counter or a cursor inside one function, is a plain local. Wrapping it in a `Ref` adds nothing.
 
-A `Map` or `Set` shared between fibers goes inside a `Ref` and is replaced, never mutated in place, so that every reader sees a consistent snapshot.
+Put a `Map` or `Set` shared between fibers inside a `Ref` and replace it, never mutate it in place, so that every reader sees a consistent snapshot.
 
 ## Waiting for a change
 
@@ -95,7 +95,7 @@ const awaitChange = Effect.fn("Head.awaitChange")(function* (seen: TransactionId
 
 ## Bounded concurrency
 
-`Effect.forEach(items, f, { concurrency: n })` runs `f` over the items with at most `n` in flight and keeps the results in order. `discard: true` drops the results. `"unbounded"` is for a set known to be small. `Effect.all([a, b], { concurrency })` does the same for a fixed group of effects and returns a tuple or record shaped like its input.
+`Effect.forEach(items, f, { concurrency: n })` runs `f` over the items with at most `n` in flight and keeps the results in order. `discard: true` drops the results. `"unbounded"` is for a set you know is small. `Effect.all([a, b], { concurrency })` does the same for a fixed group of effects and returns a tuple or record shaped like its input.
 
 One failure interrupts the rest and fails the whole. When one bad item should not stop the batch, `f` handles its own failure, logs it, and continues. That is only right when skipping the item is the actual policy and not a way to hide the failure.
 

@@ -4,9 +4,9 @@ Use this when defining an error class, deciding what an operation can fail with,
 
 ## Defining errors
 
-Every distinct failure is its own class, and its name states what went wrong, `DocumentNotFoundError`, `MalformedModelSettingsError`, `ModelNotSupportedError`, `JobRunningError`. A class is never named for its module alone. `MultiplexerError` says where, not what. A contract that several implementations share still owns its failures, named for what went wrong at its level, `MultiplexerUnavailableError`, and each implementation wraps its own errors in them. The module's name is fine for a union of its failures.
+Every distinct failure is its own class, and its name states what went wrong, `DocumentNotFoundError`, `MalformedModelSettingsError`, `ModelNotSupportedError`, `JobRunningError`. Never name a class for its module alone. `MultiplexerError` says where, not what. A contract that several implementations share still owns its failures, named for what went wrong at its level, `MultiplexerUnavailableError`, and each implementation wraps its own errors in them. The module's name is fine for a union of its failures.
 
-`Data.TaggedError` is the default. `Schema.TaggedError` is for errors that cross a process boundary, where they need encoding. The split keeps internal errors from leaking through an API by accident, since only the schema backed ones can be serialized.
+`Data.TaggedError` is the default. `Schema.TaggedError` is for errors that cross a process boundary, where they need encoding. The split keeps internal errors from leaking through an API by accident, since only the schema backed ones have an encoding.
 
 ```ts
 export class DocumentNotFoundError extends Data.TaggedError("DocumentNotFoundError")<{
@@ -21,21 +21,21 @@ export class EmailTakenError extends Schema.TaggedError<EmailTakenError>()("Emai
 
 Fields carry the data that failure has. Human-readable text goes in `message`, so native stringification, stacks, and logs work.
 
-An error made from another error wraps it as `cause`, the standard link that logs and tools follow. The field is `readonly cause: unknown` on a `Data.TaggedError`, or the source's class when it is always the same one, and `cause: Schema.Defect()` on a `Schema.TaggedError`, which encodes it as JSON. The field is required when every instance wraps a source, so leaving the source out is a type error. It is optional, `cause?: unknown` or `Schema.optional(Schema.Defect())`, only when the error is sometimes raised with no source.
+An error made from another error wraps it as `cause`, the standard link that logs and tools follow. The field is `readonly cause: unknown` on a `Data.TaggedError`, or the source's class when it is always the same one, and `cause: Schema.Defect()` on a `Schema.TaggedError`, which encodes it as JSON. The field is required when every instance wraps a source, so leaving the source out is a type error. It is optional, `cause?: unknown` or `Schema.optional(Schema.Defect())`, only when code sometimes raises the error with no source.
 
 ## Error unions
 
-An operation's error channel is the union of the classes it can fail with, written inline in its signature. The union gets a name when two signatures share it, named for the operation or the module.
+An operation's error channel is the union of the classes it can fail with. Write the union inline in its signature. When two signatures share the union, give it a name for the operation or the module.
 
 ```ts
 export type EncodeError = Int64OutOfRangeError | UnpairedSurrogateError | InvalidDocumentIdLengthError;
 ```
 
-Each operation exposes errors that describe its own failures. When it calls a lower operation, it translates that operation's errors at its own boundary instead of passing them through because the names look alike. There is no broad application-wide error type. The only place errors are collapsed is the outermost boundary that turns them into a response or exit code.
+Each operation exposes errors that describe its own failures. When it calls a lower operation, it translates that operation's errors at its own boundary instead of passing them through because the names look alike. There is no broad application-wide error type. Only the outermost boundary, which turns errors into a response or exit code, collapses them.
 
 ## Reasons
 
-A `reason` also wraps the error this one was made from, with its type kept, so callers can still reach it by tag. It comes on top of `cause`, never instead of it, since logs and tools follow `cause` only. Use it when callers should branch on the wrapped error, and leave it out when the source is only for the log. A `reason` is never a label for a kind of failure. Each distinct failure is its own class in the operation's union.
+A `reason` also wraps the error this one came from and keeps its type, so callers can still reach it by tag. It comes on top of `cause`, never instead of it, since logs and tools follow `cause` only. Use it when callers should branch on the wrapped error, and leave it out when the source is only for the log. A `reason` is never a label for a kind of failure. Each distinct failure is its own class in the operation's union.
 
 ```ts
 class RateLimitError extends Data.TaggedError("RateLimitError")<{ readonly retryAfter: number }> {}
@@ -70,7 +70,7 @@ const fetchUser = Effect.fn("Users.fetch")(function* (userId: UserId) {
 });
 ```
 
-A known error is translated with `Effect.catchTag` or `Effect.catchTags` naming its tag, even when it is the only one in the channel, so an error added later stays in the channel and fails the build instead of being wrapped silently. `Effect.mapError` is for a channel typed `unknown`, and for the outermost boundary that collapses every failure into one response.
+Translate a known error with `Effect.catchTag` or `Effect.catchTags` naming its tag, even when it is the only one in the channel, so an error added later stays in the channel and fails the build instead of `Effect.mapError` wrapping it silently. `Effect.mapError` is for a channel typed `unknown`, and for the outermost boundary that collapses every failure into one response.
 
 Every conversion from one error into another passes the untouched source as `cause`.
 
@@ -97,13 +97,13 @@ yield* Effect.forkScoped(
 );
 ```
 
-Convert a `Cause` into something smaller only after it has been logged whole. `Cause.squash` keeps the first failure or defect and drops the rest, so it is for deriving text a person reads and nothing else.
+Convert a `Cause` into something smaller only after you have logged it whole. `Cause.squash` keeps the first failure or defect and drops the rest, so it is for deriving text a person reads and nothing else.
 
 ## Absence
 
 The shape of a lookup says what a missing value means. When the caller cannot go on without it, the lookup fails with a typed error such as `DocumentNotFoundError`. When absence is an ordinary result, the lookup returns an `Option` or `undefined` and never fails for it.
 
-When both meanings are real for the same lookup, the service exposes them side by side. The strict operation keeps the plain name and fails with the domain error. `<name>Option` returns an `Option` and `<name>OrUndefined` returns `undefined`. Each variant reads the underlying state itself, so no variant is built by catching another's error. A caller picks the variant that matches what absence means at its call site.
+When both meanings are real for the same lookup, the service exposes them side by side. The strict operation keeps the plain name and fails with the domain error. `<name>Option` returns an `Option` and `<name>OrUndefined` returns `undefined`. Each variant reads the underlying state itself, so never build one variant by catching another's error. A caller picks the variant that matches what absence means at its call site.
 
 ```ts
 return {

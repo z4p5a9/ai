@@ -6,7 +6,7 @@ Use this when writing an Effect test, faking a service, controlling time, waitin
 
 A test is `it.effect` from `@effect/vitest`, with `describe` and `expect` from `vitest`. `it.effect` runs the effect with a test clock that starts at zero and a test console. `it.live` runs on the real clock, for the rare test where real time is the behavior under test.
 
-Each test is self contained. It builds the layers it needs at its own `Effect.provide`, so it gets a fresh instance of everything stateful. Repeating a literal across tests is the expected cost. Nothing is built at file level, not even a single config layer, so every test declares its own. `it.layer(layer)` shares one built layer across a block and is for a resource too expensive to build per test, such as a database.
+Each test is self contained. It builds the layers it needs at its own `Effect.provide`, so it gets a fresh instance of everything stateful. Repeating a literal across tests is the expected cost. Build nothing at file level, not even a single config layer, so every test declares its own. `it.layer(layer)` shares one built layer across a block and is for a resource too expensive to build per test, such as a database.
 
 ```ts
 describe("Committer.commit", () => {
@@ -22,7 +22,7 @@ describe("Committer.commit", () => {
 
 ## Fakes
 
-A fake is a `Layer.succeed` over the real service interface, written inside the test that needs it. Most fakes wrap a real instance and intercept the one member the test observes, so everything else keeps its real behavior.
+A fake is a `Layer.succeed` over the real service interface. Write it inside the test that needs it. Most fakes wrap a real instance and intercept the one member the test observes, so everything else keeps its real behavior.
 
 ```ts
 const real = yield* Head.Head.make;
@@ -34,15 +34,15 @@ const watched = Layer.succeed(Head.Head, {
 });
 ```
 
-`Layer.mock(Service, { member })` is a partial fake whose missing members fail with a defect when used, for a test that touches one member and wants a call to any other member to fail.
+`Layer.mock(Service, { member })` is a partial fake whose missing members fail with a defect when code uses them, for a test that touches one member and wants a call to any other member to fail.
 
-A fake that many tests share, such as a recording sender or a database harness, is a module in the package's `testing/` directory. Its layer provides the real service tag, and its control and inspection surface is a second `Context.Service` tag provided by the same layer with `Layer.effectContext`, so the production interface gains nothing for the test's sake. Production code depends only on the real tag.
+A fake that many tests share, such as a recording sender or a database harness, is a module in the package's `testing/` directory. Its layer provides the real service tag, and its control and inspection surface is a second `Context.Service` tag that the same layer provides with `Layer.effectContext`, so the production interface gains nothing for the test's sake. Production code depends only on the real tag.
 
 ## Time
 
-The test clock starts at zero and only moves when the test moves it. Every sleep, schedule, retry, and timeout in the code under test reads that clock, and so does every timestamp taken through `Clock`. A test that depends on time advances the clock with `TestClock.adjust("1 second")` or pins it with `TestClock.setTime(millis)`.
+The test clock starts at zero and only moves when the test moves it. Every sleep, schedule, retry, and timeout in the code under test reads that clock, and so does every timestamp the code takes through `Clock`. A test that depends on time advances the clock with `TestClock.adjust("1 second")` or pins it with `TestClock.setTime(millis)`.
 
-Fork a sleeping effect before advancing the clock. Advancing wakes the fibers already waiting on it. A fiber forked afterwards sleeps until the next adjust.
+Fork a sleeping effect before advancing the clock. Advancing wakes the fibers already waiting on it. A fiber the test forks afterwards sleeps until the next adjust.
 
 ```ts
 const fiber = yield* Effect.forkChild(worker.pipe(Effect.timeout("5 seconds")));
@@ -87,7 +87,7 @@ const log = yield* WriteLog.WriteLog.make.pipe(
 
 ## Property tests
 
-A property test states a rule that holds for every input, such as decoding what was encoded gives the original back. It runs the rule against generated inputs. A parser, codec, smart constructor, or branded schema gets one, because those are the places where a rule spans more inputs than a person would write down.
+A property test states a rule that holds for every input, such as decoding an encoded value gives the original back. It runs the rule against generated inputs. A parser, codec, smart constructor, or branded schema gets one, because those are the places where a rule spans more inputs than a person would write down.
 
 `it.prop` takes schemas or fast-check arbitraries by name and passes generated values to the test. A schema generates values that satisfy its checks, so a branded schema needs no extra generator.
 
@@ -99,4 +99,4 @@ it.prop("round trips every principal", { principal: Principal }, ({ principal })
 );
 ```
 
-A property test does not replace the tests with fixed inputs and expected values. When encode and decode are both wrong in the same way, the round trip still passes, and only a test that says what `encode("a")` must produce catches it. Beside the generated inputs, keep a short list of nasty inputs written by hand inside the test, such as empty strings, boundary numbers, and escape sequences, each with its expected result, so a failure names the input that broke.
+A property test does not replace the tests with fixed inputs and expected values. When encode and decode are both wrong in the same way, the round trip still passes, and only a test that says what `encode("a")` must produce catches it. Beside the generated inputs, keep a short list of nasty inputs you write by hand inside the test, such as empty strings, boundary numbers, and escape sequences, each with its expected result, so a failure names the input that broke.

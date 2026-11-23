@@ -36,21 +36,21 @@ export const StoredUser = Schema.Struct({
 });
 ```
 
-`Schema.fieldsAssign(fields)` adds the same fields to a struct or to every member of a union of structs. `Schema.encodeKeys({ userId: "user_id" })` covers the case where decoded and encoded shapes differ only in key names. `Schema.extendTo` adds fields computed from the decoded value that are stripped on encode, and is rare. When the two shapes differ in behavior, validation, or meaning, the mapping is written out as a function instead of derived by schema.
+`Schema.fieldsAssign(fields)` adds the same fields to a struct or to every member of a union of structs. `Schema.encodeKeys({ userId: "user_id" })` covers the case where decoded and encoded shapes differ only in key names. `Schema.extendTo` adds fields computed from the decoded value and strips them on encode. It is rare. When the two shapes differ in behavior, validation, or meaning, write the mapping out as a function instead of deriving it by schema.
 
-Reuse builds small related contracts. One large struct that every other struct derives from is inheritance by schema and is avoided.
+Reuse builds small related contracts. Avoid one large struct that every other struct derives from. That is inheritance by schema.
 
 ## Optionality
 
-`Schema.optionalKey(S)` is a key that may be absent. `Schema.optional(S)` is a key that may be absent or hold `undefined`, and it encodes `undefined` as JSON `null`, so it is used only when the contract really has `undefined` in it. `Schema.NullOr`, `Schema.UndefinedOr`, and `Schema.NullishOr` are for contracts where the nullish value itself is data.
+`Schema.optionalKey(S)` is a key that may be absent. `Schema.optional(S)` is a key that may be absent or hold `undefined`, and it encodes `undefined` as JSON `null`, so use it only when the contract really has `undefined` in it. `Schema.NullOr`, `Schema.UndefinedOr`, and `Schema.NullishOr` are for contracts where the nullish value itself is data.
 
-A field with a default is a required field in the type. The default is applied with `Schema.withConstructorDefault` for `make`, or `Schema.withDecodingDefault` for an absent key in the encoded form, so the decoded value always has it.
+A field with a default is a required field in the type. Apply the default with `Schema.withConstructorDefault` for `make`, or with `Schema.withDecodingDefault` for an absent key in the encoded form, so the decoded value always has it.
 
-A domain value is not made optional to make construction easier. Optionality is resolved at the boundary that has it, and inner code receives the value.
+Don't make a domain value optional to make construction easier. Resolve optionality at the boundary that has it. Inner code receives the value.
 
 ## Branded values
 
-Every entity identifier is a branded schema, and so is a unit whose raw values could be mixed up, such as milliseconds or cents, and a string or number with a rule of its own, such as an email address or a slug. Display text, counters, and indexes stay primitives until they gain an invariant.
+Every entity identifier is a branded schema, and so is a unit whose raw values code could mix up, such as milliseconds or cents, and a string or number with a rule of its own, such as an email address or a slug. Display text, counters, and indexes stay primitives until they gain an invariant.
 
 ```ts
 export const Principal = Schema.String.check(Schema.isNonEmpty(), Schema.isMaxLength(200)).pipe(
@@ -60,7 +60,7 @@ export const Principal = Schema.String.check(Schema.isNonEmpty(), Schema.isMaxLe
 export type Principal = typeof Principal.Type;
 ```
 
-A branded value is only produced by its schema, through `Principal.make` on trusted input or `Principal.makeEffect` when the input may fail, or by decoding. `Schema.isPattern(regExp)` is the general string check. `Schema.isUUID` accepts both hex cases, so an id that must be canonical needs its own pattern.
+Only its schema produces a branded value, through `Principal.make` on trusted input or `Principal.makeEffect` when the input may fail, or through decoding. `Schema.isPattern(regExp)` is the general string check. `Schema.isUUID` accepts both hex cases, so an id that must be canonical needs its own pattern.
 
 `Schema.fromBrand` is for a project that already models brands with `Brand.Constructor` and wants the checks packaged with the constructor.
 
@@ -99,13 +99,13 @@ const label = Event.match(event, {
 
 A single variant on its own is `Schema.TaggedStruct("Started", { runId: RunId })`.
 
-A member used by one union is written inside it. It gets a name and an export only when something else references it.
+Write a member used by one union inside it. It gets a name and an export only when something else references it.
 
 The discriminator of a contract we own is `_tag`. When a contract needs a custom key, the key names what it discriminates, `kind` by default or a domain word. Each member declares it with `Schema.tag`, as in `Schema.Struct({ kind: Schema.tag("started"), ... })`, and `Schema.toTaggedUnion("kind")` builds the union helpers over them. An external contract keeps whatever key it has. When the encoded form omits the discriminator entirely, `Schema.tagDefaultOmit` fills it on decode and drops it on encode.
 
 ## Decoding and encoding
 
-Unknown input is decoded where it enters, and inner code receives the decoded type. This includes database rows, cache hits, responses, and consumed events, even when the same process wrote them, since writing through a schema does not prove the stored bytes stayed valid. The encoded shape stays inside the boundary that owns it.
+Decode unknown input where it enters, and inner code receives the decoded type. This includes database rows, cache hits, responses, and consumed events, even when the same process wrote them, since writing through a schema does not prove the stored bytes stayed valid. The encoded shape stays inside the boundary that owns it.
 
 ```ts
 const Row = Schema.Struct({ documentId: Schema.Uint8Array, deleted: Schema.Literal(0) });
@@ -114,8 +114,8 @@ const decodeRows = Schema.decodeUnknownEffect(Schema.Array(Row));
 const rows = yield* sql`SELECT ...`.pipe(Effect.flatMap(decodeRows));
 ```
 
-A decoder is built once at module level and applied per call. `Schema.decodeUnknownEffect` is the default and fails with `SchemaError` in the error channel. `Schema.decodeEffect` is for input already typed as the encoded shape. `Schema.decodeUnknownResult` is for plain code. `Schema.decodeUnknownOption` is for the rare case where the mismatch details are of no use. `Schema.decodeUnknownSync` throws, and belongs in scripts, tests, and startup paths only. Every decoder has an `encode` twin with the same shape.
+Build each decoder once at module level and apply it per call. `Schema.decodeUnknownEffect` is the default and fails with `SchemaError` in the error channel. `Schema.decodeEffect` is for input already typed as the encoded shape. `Schema.decodeUnknownResult` is for plain code. `Schema.decodeUnknownOption` is for the rare case where the mismatch details are of no use. `Schema.decodeUnknownSync` throws, and belongs in scripts, tests, and startup paths only. Every decoder has an `encode` twin with the same shape.
 
-JSON goes through a schema too. `Schema.fromJsonString(S)` parses a string and decodes it with `S`. `Schema.toCodecJson(S)` derives a JSON codec from any schema. The codec follows what each type declares for its JSON form. Bytes become base64 and dates become strings without a choice made by hand.
+JSON goes through a schema too. `Schema.fromJsonString(S)` parses a string and decodes it with `S`. `Schema.toCodecJson(S)` derives a JSON codec from any schema. The codec follows what each type declares for its JSON form. Bytes become base64 and dates become strings without anyone choosing by hand.
 
-A measured hot path may skip read time decoding under a documented trust invariant, with the unchecked representation kept inside its owner.
+A measured hot path may skip read time decoding under a documented trust invariant, if the unchecked representation stays inside its owner.

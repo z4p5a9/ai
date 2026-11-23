@@ -7,13 +7,13 @@ Use this when a source emits many values over time, when adapting a callback or 
 A `Stream` is for a source that emits many values over time. A loop that repeats one effect and emits nothing is `Effect.repeat` with a `Schedule`, not a stream.
 
 - `Stream.make(a, b)` or `Stream.fromIterable(items)` for values already in memory. In a test, `Stream.concat(Stream.never)` after them keeps the stream open.
-- `Stream.fromQueue(queue)` for a callback boundary, where the callback offers into a `Queue` owned by the implementation.
+- `Stream.fromQueue(queue)` for a callback boundary, where the callback offers into a `Queue` the implementation owns.
 - `Stream.fromPubSub(pubsub)` when every subscriber must see every event.
 - `SubscriptionRef.changes` when consumers want the current value and every change after it.
 - `Stream.fromSchedule(schedule)` for ticks.
-- `Stream.paginate(seed, step)` for a source pulled a page at a time. The step returns `[items, Option.some(nextSeed)]` to continue or `[items, Option.none()]` to end after those items. The stream emits the items one by one, not the pages. An empty page with the same seed is allowed, which is how a tail waits for a change without ending.
+- `Stream.paginate(seed, step)` for a source the stream pulls a page at a time. The step returns `[items, Option.some(nextSeed)]` to continue or `[items, Option.none()]` to end after those items. The stream emits the items one by one, not the pages. `Stream.paginate` allows an empty page with the same seed, which is how a tail waits for a change without ending.
 - `Stream.fromAsyncIterable(iterable, onError)` for a platform source with no Effect form.
-- `Stream.unwrap(effect)` when the stream can only be built after yielding services.
+- `Stream.unwrap(effect)` when you can only build the stream after yielding services.
 
 ```ts
 export const from = (after: TransactionId) =>
@@ -75,4 +75,4 @@ Work keyed by session or id, where each key runs in order and different keys run
 
 ## Errors
 
-A stream fails with typed errors like an effect. `Stream.catchTag` translates a known error at the owning boundary and recovers from it, `Stream.catchFilter` does the same through a `Filter`, and `Stream.mapError` is for a channel typed `unknown`. `Stream.catchCause` belongs at a supervision boundary only. A defect in a stream is meant to reach the layer that owns the consumer, so nothing below it swallows causes.
+A stream fails with typed errors like an effect. `Stream.catchTag` translates a known error at the owning boundary and recovers from it, `Stream.catchFilter` does the same through a `Filter`, and `Stream.mapError` is for a channel typed `unknown`. `Stream.catchCause` belongs at a supervision boundary only. A defect in a stream must reach the layer that owns the consumer, so nothing below it swallows causes.

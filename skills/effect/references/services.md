@@ -58,7 +58,7 @@ export const layer = layerNoDeps.pipe(
 );
 ```
 
-`layerNoDeps` exists because a service captures its dependencies when it is built, not when it is called. Providing a different `Head` at a call site does not reach inside `make`. A test that wants one composes `layerNoDeps` with its own `Head` layer.
+`layerNoDeps` exists because a service captures its dependencies when its layer builds it, not when code calls it. Providing a different `Head` at a call site does not reach inside `make`. A test that wants one composes `layerNoDeps` with its own `Head` layer.
 
 When `make` takes runtime arguments, `layer` is a function with the same parameters:
 
@@ -66,7 +66,7 @@ When `make` takes runtime arguments, `layer` is a function with the same paramet
 export const layer = (api: FunctionTree) => Layer.effect(Registry, make(api));
 ```
 
-Pick the `Layer` constructor by how the service is built:
+Pick the `Layer` constructor by how you build the service:
 
 ```ts
 Layer.succeed(Head, value)       // a value that already exists
@@ -79,13 +79,13 @@ Real implementations default to `Layer.effect(Head, make)`. The other constructo
 - `Layer.effectContext` when one effect builds several services.
 - `Layer.unwrap` when an effect decides which layer to build.
 - `Layer.fresh`, or `Effect.provide(layer, { local: true })` at a call site, when a consumer needs its own instance instead of the shared one.
-- `Context.Reference` instead of `Context.Service` only for an ambient value with a real default. Anything that must be provided is a `Context.Service`.
+- `Context.Reference` instead of `Context.Service` only for an ambient value with a real default. Anything a program must provide is a `Context.Service`.
 
 ## Config
 
 Every value from the environment enters through `Config`.
 
-A service reads its config values from a module-level `const config = Config.unwrap({ ... })` declared above `make` and destructures it at the top of a parameterless `make`. No type is declared for the record. The destructuring is the type.
+A service reads its config values from a module-level `const config = Config.unwrap({ ... })` declared above `make` and destructures it at the top of a parameterless `make`. Declare no type for the record. The destructuring is the type.
 
 ```ts
 const config = Config.unwrap({
@@ -107,13 +107,13 @@ Each field uses the `Config` constructor that matches its meaning. `Config.durat
 
 A library layer that offers `layerConfig` takes `Config` values directly, as in `MysqlClient.layerConfig({ host: Config.string("MYSQL_HOST"), password: Config.redacted("MYSQL_PASSWORD") })`.
 
-Tests vary tunables by providing `ConfigProvider.layer(ConfigProvider.fromUnknown({ ... }))` around the layer, never through parameters added to `make` for the test's benefit.
+Tests vary tunables by providing `ConfigProvider.layer(ConfigProvider.fromUnknown({ ... }))` around the layer, never by adding parameters to `make` for the test's benefit.
 
 ## Wiring
 
 `Layer.provide` hides a dependency, so the result exposes only the outer service. `Layer.provideMerge` keeps the dependency exposed for consumers further out. `Layer.mergeAll` combines independent layers side by side. Use `provideMerge` when a consumer needs the dependency, never to make a composition compile.
 
-An entrypoint is the only place that provides a layer to a program, as in `program.pipe(Effect.provide(App.layer), NodeRuntime.runMain)`. Inside the codebase, a service gets its dependencies through its own `layer`, and an effect that needs one service in one place gets it with `Effect.provideService`. At the entrypoint, each group of layers is its own named constant, declared in dependency order, instead of one nested expression.
+An entrypoint is the only place that provides a layer to a program, as in `program.pipe(Effect.provide(App.layer), NodeRuntime.runMain)`. Inside the codebase, a service gets its dependencies through its own `layer`, and an effect that needs one service in one place gets it with `Effect.provideService`. At the entrypoint, make each group of layers its own named constant and declare them in dependency order, instead of one nested expression.
 
 When startup has ordering constraints that are not service dependencies, the entrypoint layer builds services by hand inside `Layer.effectContext`. It yields each `make` in order, passes earlier services with `Effect.provideService`, and returns `Context.make(A, a).pipe(Context.add(B, b))` with the services to expose.
 

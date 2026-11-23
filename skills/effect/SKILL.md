@@ -9,7 +9,7 @@ The conventions and patterns here are current for Effect v4 and override whateve
 
 ## Sources
 
-If the `effect` package is installed, its source is the authoritative reference for the exact pinned version. Otherwise the `main` branch of https://github.com/Effect-TS/effect is. The official documentation at https://effect.website/docs/v4 carries the guides and API reference.
+If the project installs the `effect` package, its source is the authoritative reference for the exact pinned version. Otherwise the `main` branch of https://github.com/Effect-TS/effect is. The official documentation at https://effect.website/docs/v4 carries the guides and API reference.
 
 ## Core defaults
 
@@ -20,9 +20,9 @@ If the `effect` package is installed, its source is the authoritative reference 
 - A service member that reads is an Effect named as a noun, and one that acts is an `Effect.fn` named with a verb.
 - One concept per file named after it, and one barrel per directory that only re-exports `export * as Name from "./Name.ts"`. Consumers import the namespace and address members through it, `Head.Head`, `Head.layer`.
 - Model each distinct failure as its own tagged error class, named for what went wrong and never for its module alone. Use `Data.TaggedError` by default and `Schema.TaggedError` for errors that cross a process boundary. An error made from another error wraps it as `cause`, and also as `reason` when callers should reach it by tag.
-- Translate a known error with `Effect.catchTag` naming its tag, so an error added later fails the build instead of being wrapped silently. `Effect.mapError` is for a channel typed `unknown` and for the outermost boundary.
+- Translate a known error with `Effect.catchTag` naming its tag, so an error added later fails the build instead of `Effect.mapError` wrapping it silently. `Effect.mapError` is for a channel typed `unknown` and for the outermost boundary.
 - A check that needs an implementation's knowledge is a member of the contract, and the contract declares only its error.
-- Model data with `Schema.Struct`. Model entity ids, units whose raw values could be mixed up, and values with a rule of their own as branded schemas. Decode unknown input at the boundary with `Schema.decodeUnknownEffect`.
+- Model data with `Schema.Struct`. Model entity ids, units whose raw values code could mix up, and values with a rule of their own as branded schemas. Decode unknown input at the boundary with `Schema.decodeUnknownEffect`.
 - Build a value with `schema.makeEffect(...)` when the input may be invalid. `schema.make(...)` throws, so use it only on trusted input.
 - A plain function that can fail returns `Result`. Write it with `Result.gen` when more than one branch can fail.
 - Model internal variants with `Data.TaggedEnum` and dispatch with `$match`. Model variants that cross a boundary with `Schema.TaggedUnion` and dispatch with `.match`.

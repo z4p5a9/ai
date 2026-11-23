@@ -4,7 +4,7 @@ Use this when writing an Effect function, choosing between `Effect.fn` and `Effe
 
 ## Defining functions
 
-A function that takes arguments and returns an Effect is `Effect.fn` or `Effect.fnUntraced` over a generator function, never an arrow returning `Effect.gen`. The generator function is reused across calls. The arrow form allocates a new closure on every call. A standalone Effect value with no arguments is `Effect.gen`.
+A function that takes arguments and returns an Effect is `Effect.fn` or `Effect.fnUntraced` over a generator function, never an arrow returning `Effect.gen`. Both reuse the generator function across calls. The arrow form allocates a new closure on every call. A standalone Effect value with no arguments is `Effect.gen`.
 
 Three forms, by what they record:
 
@@ -12,7 +12,7 @@ Three forms, by what they record:
 - `Effect.fn(function* (args) { ... })` captures stack frames without a span. Use it for internal functions that should still show in a stack trace.
 - `Effect.fnUntraced(function* (args) { ... })` records nothing. Use it for internal helpers and hot paths.
 
-A public service method keeps `Effect.fn("Module.foo")` even when its body has no `yield`, with the plain code written directly in the generator, so every public method has a span. An internal helper whose body has no `yield` is a plain arrow that returns `Effect.sync`, not a generator.
+A public service method keeps `Effect.fn("Module.foo")` even when its body has no `yield`, and its plain code goes directly in the generator, so every public method has a span. An internal helper whose body has no `yield` is a plain arrow that returns `Effect.sync`, not a generator.
 
 ## Transforms
 
@@ -49,9 +49,9 @@ const names = entries.map(toName);
 
 ## Nesting Effect.gen
 
-An `Effect.gen` inside another function is a smell. Steps that belong to the current function are written in it with `yield*`, and a step with a name of its own is its own `Effect.fn`. Flatten a nested `Effect.gen` wherever removing it leaves the outer function reading straight down.
+An `Effect.gen` inside another function is a smell. Write the steps that belong to the current function in it with `yield*`. A step with a name of its own is its own `Effect.fn`. Flatten a nested `Effect.gen` wherever removing it leaves the outer function reading straight down.
 
-An inner effect belongs only where an API takes an Effect as a value and that effect has more than one step, such as the body of `sql.withTransaction`, `Effect.uninterruptibleMask`, `Stream.paginate`, `Effect.forkScoped`, or a finalizer. A single step is passed directly. When the inner effect is substantial, build it as a named local and hand that in, instead of extracting a function just to shorten the call.
+An inner effect belongs only where an API takes an Effect as a value and that effect has more than one step, such as the body of `sql.withTransaction`, `Effect.uninterruptibleMask`, `Stream.paginate`, `Effect.forkScoped`, or a finalizer. Pass a single step directly. When the inner effect is substantial, build it as a named local and hand that in, instead of extracting a function just to shorten the call.
 
 ```ts
 const backfill = Effect.gen(function* () {

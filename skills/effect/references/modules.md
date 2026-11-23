@@ -4,7 +4,7 @@ Use this when creating a file, deciding where a concept lives, writing a barrel,
 
 ## Files
 
-One concept per file, named after the concept, `Head.ts` for the `Head` service and `Envelope.ts` for the `Envelope` schema. Everything the concept owns lives in that file, its errors, its config, its layers. A file that holds no single concept, such as a set of helpers, is kebab-case, and its exports are imported by name, `import { backoff } from "./retry-policy.ts"`.
+One concept per file, named after the concept, `Head.ts` for the `Head` service and `Envelope.ts` for the `Envelope` schema. Everything the concept owns lives in that file, its errors, its config, its layers. A file that holds no single concept, such as a set of helpers, is kebab-case, and consumers import its exports by name, `import { backoff } from "./retry-policy.ts"`.
 
 ## Directories and barrels
 
@@ -27,6 +27,6 @@ const committer = yield* Committer.Committer;
 const layer = Committer.layerNoDeps.pipe(Layer.provide(Head.layer));
 ```
 
-With Node's subpath patterns, the mapping in `package.json` carries the extension, `"imports": { "#src/*": "./src/*.ts" }`, because `rewriteRelativeImportExtensions` rewrites `.ts` on relative paths only and rejects it on any other path. That is also why the barrel file is named in the path.
+With Node's subpath patterns, the mapping in `package.json` carries the extension, `"imports": { "#src/*": "./src/*.ts" }`, because `rewriteRelativeImportExtensions` rewrites `.ts` on relative paths only and rejects it on any other path. That is also why the path names the barrel file.
 
 A file inside the directory imports its siblings relatively and as namespaces, `import * as Head from "./Head.ts"`, never through its own barrel. A test imports the module under test the same way. A barrel is therefore never on the import path of its own files, which is what keeps it out of cycles. Two directories that import each other's barrels still cycle, and the fix is to move the shared concept into a directory both import.
