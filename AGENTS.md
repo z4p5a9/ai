@@ -8,7 +8,7 @@ Talk to me like one person talking to another, in plain, short, concrete English
 - Use the plain word. "use" over "leverage", "is" over "serves as", "has" over "boasts", "to" over "in order to", "because" over "due to the fact that", "if" over "in the event that".
 - Use the concrete word over the metaphor or the term. "base" over "substrate", "add" over "wedge in", "way" over "vector", "move out" over "evacuate", "more than the job needs" over "gold-plating", "compared byte by byte" over "memcmp order". Keep a technical term only when plain words would be less precise.
 - Name the mechanism or the number. "a column rename fails the build" beats "types that follow your schema", "p95 drops from 800ms to 120ms" beats "significantly faster". Cut a sentence that can't become a fact, an instruction, or a number, and one that could appear unchanged in another project's docs.
-- One idea per sentence, in active voice with the actor named. "the loader parses the file". Split any sentence the reader has to parse twice.
+- One idea per sentence, in active voice with the actor named. "the loader parses the file". In instructions, state a rule as a command, "build each decoder once". Split any sentence the reader has to parse twice.
 - Let a strong verb carry the sentence instead of an adverb.
 - Give one thing one name, and repeat it.
 - Commit to a view. Give your recommendation and the reason. State real uncertainty once, plainly.
@@ -25,9 +25,8 @@ These mark text as machine written. Each gets the fix beside it.
 | "delve", "crucial", "pivotal", "robust", "seamless", "showcase", "underscore", "enhance", "foster", "landscape", "tapestry", "testament" | The plain word |
 | "Not just X, but Y" | State Y |
 | Groups of three by habit | The count the content has |
-| Trailing "-ing" clauses, "…, ensuring that…", "…, highlighting…" | Its own sentence with an actor, or cut |
-| Several names for one thing | The one name, repeated |
-| Em dashes, semicolons, parentheses, hyphens as dashes | A period or a comma |
+| Trailing "-ing" clauses, "…, ensuring that…", "…, adding `-u` the first time" | Its own sentence with an actor, or cut |
+| Em dashes, semicolons, parentheses, hyphens as dashes | A period or a comma. Vary how an example comes in, "such as X", "like X", "for example, X", or "X, for one" |
 | "**Label:** sentence restating the label" bullets | A plain sentence |
 | A phrase, a colon, then the point, "The catch: it leaks", "On macOS: the path differs" | Cut a phrase that only announces the point, "It leaks". Join a phrase that carries meaning with a comma or a period, "On macOS, the path differs" |
 | Stacked hedges, "could potentially" | One "may", or none |
