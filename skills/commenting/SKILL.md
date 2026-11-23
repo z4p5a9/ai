@@ -15,6 +15,8 @@ Done when every comment in your change is a module header, a doc block on an exp
 
 ## Voice
 
+A comment follows the talk plainly section of AGENTS.md. Wrap it at the line width the project's formatter uses, or at 100 characters when the project sets none.
+
 Present tense, third person, literal and technical. The reader is a junior dev on their first day. A comment states a fact.
 
 A comment is complete on its own. It calls things by the names a reader would search for and carries its own reason, without pointing at another comment or a document elsewhere.

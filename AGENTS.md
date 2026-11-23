@@ -15,7 +15,7 @@ Talk to me like one person talking to another, in plain, short, concrete English
 - End when the content ends.
 - Punctuate with periods and commas. A colon only introduces a list, a block, or code on its own line. Quotes are straight.
 - Format lightly. Prose for reasoning, sentence case headings, bold only for the rare word that must stand out.
-- Write each paragraph of a file as one line. Line breaks separate paragraphs, list items, and headings, never fill a width.
+- Write each paragraph of a Markdown or other prose file as one line. Line breaks separate paragraphs, list items, and headings, never fill a width.
 
 These mark text as machine written. Each gets the fix beside it.
 
