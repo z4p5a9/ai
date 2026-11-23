@@ -116,6 +116,6 @@ const rows = yield* sql`SELECT ...`.pipe(Effect.flatMap(decodeRows));
 
 A decoder is built once at module level and applied per call. `Schema.decodeUnknownEffect` is the default and fails with `SchemaError` in the error channel. `Schema.decodeEffect` is for input already typed as the encoded shape. `Schema.decodeUnknownResult` is for plain code. `Schema.decodeUnknownOption` is for the rare case where the mismatch details are of no use. `Schema.decodeUnknownSync` throws, and belongs in scripts, tests, and startup paths only. Every decoder has an `encode` twin with the same shape.
 
-JSON goes through a schema too. `Schema.fromJsonString(S)` parses a string and decodes it with `S`, and `Schema.toCodecJson(S)` derives a JSON codec from any schema, following what each type declares for its JSON form. Bytes become base64 and dates become strings without a choice made by hand.
+JSON goes through a schema too. `Schema.fromJsonString(S)` parses a string and decodes it with `S`. `Schema.toCodecJson(S)` derives a JSON codec from any schema. The codec follows what each type declares for its JSON form. Bytes become base64 and dates become strings without a choice made by hand.
 
 A measured hot path may skip read time decoding under a documented trust invariant, with the unchecked representation kept inside its owner.

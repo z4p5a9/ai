@@ -16,7 +16,7 @@ A public service method keeps `Effect.fn("Module.foo")` even when its body has n
 
 ## Transforms
 
-Arguments after the generator function are transforms. Each receives the effect built so far and the original arguments, `(effect, ...args)`, and returns the next effect. Anything that applies to the whole call goes there, such as translating errors, recovering locally, annotating logs, retrying, timing out, taking a permit, running uninterruptibly, ensuring cleanup or mapping the result, and the body stays plain.
+Arguments after the generator function are transforms. Each receives the effect built so far and the original arguments, `(effect, ...args)`, and returns the next effect. Anything that applies to the whole call goes there, such as translating errors, recovering locally, annotating logs, retrying, timing out, taking a permit, running uninterruptibly, ensuring cleanup or mapping the result. The body stays plain.
 
 Order transforms from the operation's own error handling outward to how it runs, so `catchTag` comes before `withPermits`, which comes before `uninterruptible`. One or two transforms is the normal case.
 

@@ -75,4 +75,4 @@ Work keyed by session or id, where each key runs in order and different keys run
 
 ## Errors
 
-A stream fails with typed errors like an effect. `Stream.catchTag` translates a known error at the owning boundary and recovers from it, `Stream.catchFilter` does the same through a `Filter`, and `Stream.mapError` is for a channel typed `unknown`. `Stream.catchCause` belongs at a supervision boundary only. A defect in a stream reaches the layer that owns the consumer, which is the point, so nothing below it swallows causes.
+A stream fails with typed errors like an effect. `Stream.catchTag` translates a known error at the owning boundary and recovers from it, `Stream.catchFilter` does the same through a `Filter`, and `Stream.mapError` is for a channel typed `unknown`. `Stream.catchCause` belongs at a supervision boundary only. A defect in a stream is meant to reach the layer that owns the consumer, so nothing below it swallows causes.

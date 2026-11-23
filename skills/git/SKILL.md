@@ -7,7 +7,7 @@ description: Push a branch, shape its commits and force-push it safely. Use befo
 
 ## Push
 
-Push your branch by name, as `git push origin HEAD:refs/heads/<branch>`, adding `-u` the first time. A branch started from `origin/main` tracks main, so a bare `git push` can fail or push to main, depending on `push.default`.
+Push your branch by name, as `git push origin HEAD:refs/heads/<branch>`. Add `-u` the first time. A branch started from `origin/main` tracks main, so a bare `git push` can fail or push to main, depending on `push.default`.
 
 ## Shape the commits
 
@@ -17,6 +17,6 @@ After the PR opens, add new commits only, so each review reply can link to its f
 
 ## Force-push
 
-A rewrite of a pushed branch goes out with a force-push. First run `git fetch origin <branch>` and `git log --oneline <tip before the rewrite>..origin/<branch>`. A commit listed there was pushed by someone else, such as a GitHub suggestion a reviewer applied, and the force-push would drop it. Show it to me and stop.
+A rewrite of a pushed branch goes out with a force-push. First run `git fetch origin <branch>` and `git log --oneline <tip before the rewrite>..origin/<branch>`. Someone else pushed any commit listed there, such as a GitHub suggestion a reviewer applied, and the force-push would drop it. Show it to me and stop.
 
 Otherwise push with `git push --force-with-lease --force-if-includes origin HEAD:refs/heads/<branch>`. The lease alone passes after a background fetch. `--force-if-includes` refuses unless your branch once held the remote tip.

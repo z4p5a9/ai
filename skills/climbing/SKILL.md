@@ -47,17 +47,17 @@ Judges in order: Opus, Sol, Muse.
 
 - One row per judged measure in setup order, then one per command measure.
 - One column per round.
-- A judged cell is inline code holding each judge's score in panel order, with `-` for `no score`. A judge that sat the round out is left out of the cell. It is bold when it meets the bar.
+- A judged cell is inline code holding each judge's score in panel order, with `-` for `no score`. Leave out any judge that sat the round out. Bold the cell when it meets the bar.
 
 Done when every judge has answered and the table is shown.
 
 ## 3. Step
 
-Stop when the bar holds, when three rounds in a row raise no measure's panel mean above its best earlier round, or when the budget ends. A budget end is reported as bar not reached.
+Stop when the bar holds, when three rounds in a row raise no measure's panel mean above its best earlier round, or when the budget ends. Report a budget end as bar not reached.
 
 Stop and ask the user for a ruling when the climb circles, meaning a round undoes an earlier round's change or brings back a finding an earlier round fixed. Show the findings that pull against each other.
 
-Otherwise weigh every finding yourself. A finding about something this round changed is a regression, so fix it or undo the change. Judges find something new every round, so the scope holds only because you hold it. Apply a finding when its fix stays inside the scope and what may change, using the smallest fix that answers it. Add the rest to the declined list with a reason, as out of scope even when the judge is right. Show what you apply and what you decline, with the reason for each, then measure again.
+Otherwise weigh every finding yourself. A finding about something this round changed is a regression, so fix it or undo the change. Judges find something new every round, so the scope holds only because you hold it. Apply a finding when its fix stays inside the scope and what may change, and use the smallest fix that answers it. Add the rest to the declined list with a reason, as out of scope even when the judge is right. Show what you apply and what you decline, with the reason for each, then measure again.
 
 ## 4. Present
 

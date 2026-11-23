@@ -5,7 +5,7 @@ description: Question and propose terms in a project's .wiki/GLOSSARY.md. Use wh
 
 # Glossary
 
-The glossary is the shared language between you and me on a project, kept in `.wiki/GLOSSARY.md` at the project root. Each term pins one concept to one word, so we both mean the same thing when we use it. A term says what the concept is and where it ends, and the code stays the source of truth for how it works. It is our internal language, not the words used in external copy, even when the two overlap.
+The glossary is the shared language between you and me on a project. It lives in `.wiki/GLOSSARY.md` at the project root. Each term ties one concept to one word, so we both mean the same thing when we use it. A term says what the concept is and where it ends, and the code stays the source of truth for how it works. It is our internal language, not the words used in external copy, even when the two overlap.
 
 You change the glossary only after my yes to the exact entries you showed me. A yes covers those entries as shown, and any change after it comes back to me first.
 
@@ -70,7 +70,7 @@ A concept earns a term when we talk about it often and plain words would name it
 
 ### Nested term
 
-A nested term is written `{parent}.{child}`, such as `document.created-at` or `guard.key`. It names a concept that exists only relative to its parent, or whose word is too plain to stand alone. Nesting goes one level deep. The parent sets the context, so the child's avoid list applies only inside its parent, and the bare child word stays free everywhere else. A nested term meets the same bar as any other term. A row only exists inside a register, and still has no entry.
+Write a nested term as `{parent}.{child}`, such as `document.created-at` or `guard.key`. It names a concept that exists only relative to its parent, or whose word is too plain to stand alone. Nesting goes one level deep. The parent sets the context, so the child's avoid list applies only inside its parent, and the bare child word stays free everywhere else. A nested term meets the same bar as any other term. A row only exists inside a register, and still has no entry.
 
 ```md
 **document.created-at**:
@@ -104,7 +104,7 @@ A definition is one sentence, two at most. The first says what the concept is, o
 
 A definition stays true when the code under it is rewritten. It names the concept, and leaves fields, folders, formats, who writes what, what reads it, what it's used for, and choices a user or plugin makes to the code and the docs.
 
-A term gets sharper each time another definition uses it, so a definition reaches for a term over a plain word that comes close. Every other word is plain, and an open set gets its members with "such as".
+A term gets more precise each time another definition uses it, so a definition uses a term over a plain word that comes close. Every other word is plain, and an open set gets its members with "such as".
 
 | Bad | Good |
 |---|---|
@@ -121,14 +121,14 @@ A term gets sharper each time another definition uses it, so a definition reache
 
 ### Avoid
 
-The avoid list holds the words either of us would reach for in place of the name. These are its synonyms, the words other projects or libraries use for the same concept, and the neighbouring terms it is easily confused with. The list stops a word from standing in for this term's concept, and the word stays free in its own meaning. A short list is the norm, and a term nobody would call by another word has none.
+The avoid list holds the words either of us would use in place of the name. These are its synonyms, the words other projects or libraries use for the same concept, and the neighbouring terms it is easily confused with. The list stops a word from standing in for this term's concept, and the word stays free in its own meaning. A short list is the norm, and a term nobody would call by another word has none.
 
 | Bad | Good | Why |
 |---|---|---|
 | Rewriting "payment provider" because adapter avoids provider | Keep it | Provider means its own thing there |
 | Rewriting "mobile app" because frontend avoids app | Keep it | App means its own thing there |
 | An avoid list on query, mutation, action, or knot | No `_Avoid_` line | Nobody reaches for another word |
-| **media**: _Avoid_: song, video, audio, track | **media**: _Avoid_: song, video, audio, track, file, item | File and item are what we actually reach for |
+| **media**: _Avoid_: song, video, audio, track | **media**: _Avoid_: song, video, audio, track, file, item | File and item are what we actually use |
 | fact keeps avoiding record after record became a command | **fact**: _Avoid_: finding, datum, observation | The avoid lists follow the current terms |
 
 ## During our work
@@ -136,7 +136,7 @@ The avoid list holds the words either of us would reach for in place of the name
 The glossary stays live while we work, so you question terms as they come up and run the steps below for any change.
 
 - I use a word a term avoids, and mean the term's concept. Use the term in your reply and say nothing about it. The glossary already settled it.
-- A term's meaning drifts from its entry, such as two terms covering one concept, or a use the definition leaves out. Raise it. Quote the entry, name the use that breaks it, and pin the boundary with a concrete case, after checking what the code does.
+- A term's meaning drifts from its entry, such as two terms covering one concept, or a use the definition leaves out. Raise it. First check what the code does. Quote the entry, name the use that breaks it, and give a concrete case that shows the boundary.
 - A concept keeps coming up without a clear name, or under several names. Propose a term, or a word for an avoid list, only when it passes What earns a term.
 
 Questions and proposals go in "What I need from you" at the end of the turn, and the work in front of us carries on. Often the answer is that I used a word loosely, and the glossary stays as it is.
@@ -147,7 +147,7 @@ Read `.wiki/GLOSSARY.md` in full, and the code and docs where each concept shows
 
 ## 2. Ask
 
-Ask me where a concept's boundary isn't settled by the code or our conversation, such as whether storage means our code or the system it talks to. Pin each question with a concrete case that falls on the boundary. Ask too about a concept I named that you think doesn't earn a term, and say why. Send every question in one message. Done when every boundary is settled, or there were no questions to ask.
+Ask me where a concept's boundary isn't settled by the code or our conversation, such as whether storage means our code or the system it talks to. Give each question a concrete case that falls on the boundary. Ask too about a concept I named that you think doesn't earn a term, and say why. Send every question in one message. Done when every boundary is settled, or there were no questions to ask.
 
 ## 3. Draft
 

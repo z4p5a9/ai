@@ -15,7 +15,7 @@ Read the PR description, its linked issues, its design when one exists, and the 
 - every behaviour the description or the design promises
 - every limit they accept
 
-A finding breaks a promised behaviour, a project rule, or something that worked before the change. Project rules sit in the `AGENTS.md` and `CLAUDE.md` files on the path to the changed code, and other files may hold them too. Output that is worse than ideal but inside an accepted limit is a note, and a note holds nothing back.
+A finding breaks a promised behaviour, a project rule, or something that worked before the change. Project rules sit in the `AGENTS.md` and `CLAUDE.md` files on the path to the changed code, and other files may hold them too. Output that is worse than ideal but inside an accepted limit is a note, and a note blocks nothing.
 
 Done when the goal, the behaviours and the limits are written.
 
@@ -29,7 +29,7 @@ Start reviewers with `delegate_task`, all in parallel, each with `role: "review"
 
 Write each check in a reviewer's brief as the behaviour the code must keep, such as "a removed member is no longer on the channel after the job runs", and check access rules through the app's own tests. OpenAI's filter stops a Sol session whose brief reads like an attack.
 
-Reviewers read and run code, leave the working tree as they found it, and leave lint, the checks and the full suite to CI, reading a PR's CI results instead of running them again. Each finding comes with the run that shows it, such as a failing test or a script and its output. A finding belongs in this review only when it attaches to a line the diff changed.
+Reviewers read and run code, leave the working tree as they found it, and leave lint, the checks and the full suite to CI. They read a PR's CI results instead of running them again. Each finding comes with the run that shows it, such as a failing test or a script and its output. A finding belongs in this review only when it attaches to a line the diff changed.
 
 Done when every reviewer has reported.
 
@@ -66,6 +66,6 @@ Done when the review is posted and I have its link.
 
 ## Later rounds
 
-When a new commit lands on a PR you reviewed, review the diff since the last commit you reviewed, from step 1, together with your findings that are still open. Run `node <skills folder>/triage-pr-comments/pr-comments.ts history <pr>`, where `<skills folder>` holds this skill's folder, for the earlier rounds, the commit each one saw, and the author's replies, so `triage-findings` can run its later-rounds checks. Close each open finding that its fix or the author's reply settles.
+When a new commit lands on a PR you reviewed, review the diff since the last commit you reviewed, from step 1, together with your findings that are still open. Run `node <skills folder>/triage-pr-comments/pr-comments.ts history <pr>`, where `<skills folder>` holds this skill's folder. It prints the earlier rounds, the commit each one saw, and the author's replies, which `triage-findings` needs for its later-rounds checks. Close each open finding that its fix or the author's reply settles.
 
 Stop and bring me the open findings, with the cases that reproduce them, when a round breaks again what an earlier round broke, or when a third round ends with open findings. Either means the fix or the contract is wrong.

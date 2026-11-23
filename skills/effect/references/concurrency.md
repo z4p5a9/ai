@@ -30,7 +30,7 @@ make: Effect.gen(function* () {
 }),
 ```
 
-Finalizers run in reverse order of registration and cannot fail, so a release that can fail logs and swallows inside itself.
+Finalizers run in reverse order of registration and cannot fail, so a release that can fail logs its own failure and swallows it.
 
 ## Interruption
 
@@ -46,7 +46,7 @@ const advance = Effect.fn("Head.advance")(function* (next: TransactionId) {
 }, Effect.uninterruptible);
 ```
 
-When one part of the region should stay interruptible, such as code supplied by the caller, `Effect.uninterruptibleMask((restore) => ...)` makes the whole region uninterruptible and `restore(effect)` opens a window inside it.
+When one part of the region should stay interruptible, such as code supplied by the caller, `Effect.uninterruptibleMask((restore) => ...)` makes the whole region uninterruptible and `restore(effect)` makes that effect interruptible again inside it.
 
 ```ts
 return yield* Effect.uninterruptibleMask((restore) =>

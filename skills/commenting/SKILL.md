@@ -15,7 +15,7 @@ Done when every comment in your change is a module header, a doc block on an exp
 
 ## Voice
 
-A comment follows the talk plainly section of AGENTS.md. Wrap it at the line width the project's formatter uses, or at 100 characters when the project sets none.
+A comment follows the "Talk plainly" section of AGENTS.md. Wrap it at the line width the project's formatter uses, or at 100 characters when the project sets none.
 
 Present tense, third person, literal and technical. The reader is a junior dev on their first day. A comment states a fact.
 
@@ -23,7 +23,7 @@ A comment is complete on its own. It calls things by the names a reader would se
 
 ## Module header
 
-One sentence naming the module's job, opening with a verb. Then at most one paragraph on what the module contains and the shape of its central type.
+One sentence that names the module's job and opens with a verb. Then at most one paragraph on what the module contains and the shape of its central type.
 
 The header sits at the start of the file or of the module declaration, whichever the language uses, with an empty line between it and the imports.
 
@@ -36,11 +36,11 @@ rejects unknown flags and applies no defaults, the caller fills those in.
 
 ## Doc block
 
-A doc block is read at the call site, without the file open, so it stands alone there. The first sentence says what the symbol is or does, and for most symbols it is the whole comment. The signature carries the parameters, the return value, and the error types, and the prose leaves them to it.
+A reader sees a doc block at the call site, without the file open, so the block stands alone there. The first sentence says what the symbol is or does, and for most symbols it is the whole comment. The signature carries the parameters, the return value, and the error types, and the prose leaves them to it.
 
 Whatever the first sentence and the signature do not carry goes below, one paragraph or list per kind of fact:
 
-- When to use it. Which of its alternatives this one is for, opening with "Use when", "Use to", or "Use over".
+- When to use it. Which of its alternatives this one is for. It opens with "Use when", "Use to", or "Use over".
 - Details. Behavior the caller cannot guess, a side effect, an ordering to respect, a limit on the input. Prose for one fact, a list for two or more.
 - Gotchas. The trap stated flat, then the way out. "The handler must not throw. A thrown value becomes a crash, not an error. Use try when throwing is expected."
 - An example, per the section below.
@@ -80,7 +80,7 @@ Configuration for an outbound request.
 
 An example belongs on a symbol that another project imports, when the call shape or the outcome is not obvious from the signature. Code inside the project reads its own call sites and needs none.
 
-Around ten lines, one insight, written exactly as the consumer writes it, imports included, through the package's public entry points. The outcome is shown next to the call that produces it. An example that only restates the first sentence gets deleted.
+Write around ten lines with one insight, exactly as the consumer writes it. Include the imports and use the package's public entry points. Show the outcome next to the call that produces it. Delete an example that only restates the first sentence.
 
 ```
 import { parseDuration } from "@acme/time"

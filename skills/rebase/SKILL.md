@@ -19,7 +19,7 @@ Run `git rebase origin/<base>`, and continue after each resolution with `GIT_EDI
 
 A rebase swaps the sides git names. `ours` and `HEAD` are the base plus the commits replayed so far, and `theirs` is the branch commit being replayed. Call the sides by their branch names whenever you report.
 
-At each conflict, first learn what each side set out to do. Read the base commits that touched the conflicted lines, the message and whole diff of the branch commit being replayed, and the PRs and issues behind both. Then resolve it so the result does what both sides set out to do, writing code neither side had when both goals need it. When the goals contradict, such as both sides changing one behaviour in different ways, the commits, PRs and issues usually say which change is newer or which one is the point of its side. That settles it.
+At each conflict, first learn what each side set out to do. Read the base commits that touched the conflicted lines, the message and whole diff of the branch commit being replayed, and the PRs and issues behind both. Then resolve it so the result does what both sides set out to do. Write code neither side had when both goals need it. When the goals contradict, such as both sides changing one behaviour in different ways, the commits, PRs and issues usually say which change is newer or which one is the point of its side. That settles it.
 
 Stop and bring me a conflict only when the goals contradict and nothing you can read settles which one wins. Say what each side wants and where that comes from, and propose a resolution with its reason. Apply it once I answer.
 

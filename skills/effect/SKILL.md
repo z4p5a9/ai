@@ -5,7 +5,7 @@ description: Effect v4 conventions and API selection. Use when writing or review
 
 # Effect
 
-The conventions and patterns here are current for Effect v4 and supersede whatever you, the agent reading this skill, remember about Effect. The nearest AGENTS.md overrides them. The `coding` skill carries the naming and shape rules for any code and applies alongside this one.
+The conventions and patterns here are current for Effect v4 and override whatever you, the agent reading this skill, remember about Effect. The nearest AGENTS.md overrides them. The `coding` skill carries the naming and shape rules for any code and applies alongside this one.
 
 ## Sources
 
@@ -29,7 +29,7 @@ If the `effect` package is installed, its source is the authoritative reference 
 - Keep mutable state shared across fibers in the Effect primitive that matches its semantics, such as `Ref`, `Deferred` or `Semaphore`. Keep fiber-local control state in ordinary locals.
 - Use `Schedule` for retry, repeat, and polling instead of loops with sleeps.
 - Use `Stream` for a source that emits many values over time.
-- Fork long-lived background work into its owning scope with `Effect.forkScoped`, so layer acquisition completes.
+- Fork long-lived background work into its owning scope with `Effect.forkScoped`, so building the layer completes.
 
 ## References
 

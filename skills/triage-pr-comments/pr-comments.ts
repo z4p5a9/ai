@@ -1,8 +1,10 @@
-// Collects the review comments on a pull request that still need triage, and replies to and reacts on them.
+// Collects the review comments on a pull request that still need triage, and replies to and
+// reacts on them.
 //
-// A comment needs triage until it carries the viewer's ROCKET reaction. `collect` prints those comments as JSON,
-// `history` prints every review with the commit it saw and every thread, `reply` posts an answer and adds the ROCKET,
-// `react` adds only the ROCKET. All GitHub access goes through `gh`.
+// A comment needs triage until it carries the viewer's ROCKET reaction. `collect` prints those
+// comments as JSON, `history` prints every review with the commit it saw and every thread, `reply`
+// posts an answer and adds the ROCKET, `react` adds only the ROCKET. All GitHub access goes
+// through `gh`.
 
 import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
@@ -115,7 +117,8 @@ function collect(pullRequest?: string) {
   console.log(JSON.stringify([...threads, ...reviews, ...conversation], null, 2))
 }
 
-// Later rounds of review judge new comments against what earlier rounds asked for and the code each round saw.
+// Later rounds of review judge new comments against what earlier rounds asked for and the code
+// each round saw.
 function history(pullRequest?: string) {
   const pullRequestId = gh(["pr", "view", ...(pullRequest ? [pullRequest] : []), "--json", "id", "--jq", ".id"]).trim()
 
@@ -171,12 +174,14 @@ function reply(commentId: string) {
       "mutation($thread: ID!, $body: String!) { addPullRequestReviewThreadReply(input: { pullRequestReviewThreadId: $thread, body: $body }) { comment { url } } }",
       { thread: thread.id, body },
     ).addPullRequestReviewThreadReply.comment.url
-    // One reply answers the whole thread, so every comment in it still waiting for triage gets the ROCKET.
+    // One reply answers the whole thread, so every comment in it still waiting for triage gets the
+    // ROCKET.
     reacted = [...new Set([commentId, ...thread.comments.filter(isUntriaged).map((comment) => comment.id)])]
     // A thread a person started stays open for them to resolve.
     if (thread.comments[0].author?.__typename === "Bot") botThreadId = thread.id
   } else if (node.__typename === "PullRequestReview" || node.__typename === "IssueComment") {
-    // GitHub has no reply button on a review body or a conversation comment, so the reply links to what it answers.
+    // GitHub has no reply button on a review body or a conversation comment, so the reply links to
+    // what it answers.
     url = graphql(
       "mutation($subject: ID!, $body: String!) { addComment(input: { subjectId: $subject, body: $body }) { commentEdge { node { url } } } }",
       { subject: node.pullRequest.id, body: `> Re: ${node.url}\n\n${body}` },

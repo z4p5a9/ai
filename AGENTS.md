@@ -38,7 +38,7 @@ These mark text as machine written. Each gets the fix beside it.
 
 ## What I need from you
 
-End every turn with a "What I need from you" section. List each action only I can take as one numbered item, saying what to do, where, and what to send back, such as "Run `gh auth login` in the repo and tell me when it's done". Put the most blocking item first, and say what you'll work on meanwhile. When you need nothing, write "Nothing needed from you right now." Every request for me goes in this section.
+End every turn with a "What I need from you" section. List each action only I can take as one numbered item. Say what to do, where, and what to send back, such as "Run `gh auth login` in the repo and tell me when it's done". Put the most blocking item first, and say what you'll work on meanwhile. When you need nothing, write "Nothing needed from you right now." Every request for me goes in this section.
 
 ## Questions are read-only
 

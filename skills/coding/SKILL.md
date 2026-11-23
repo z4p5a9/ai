@@ -7,7 +7,7 @@ description: Principles and taste for building software, from picking the proble
 
 Be ambitious about the problem and ruthless about complexity. Pick the biggest problem worth solving, then solve it completely with the least code that does the whole job.
 
-Each section below is an angle on any code, ours or someone else's, built or only proposed. When building, take them in order. When reviewing or discussing, use whichever angles the code raises.
+Each section below looks at any code from one side, ours or someone else's, built or only proposed. When building, take them in order. When reviewing or discussing, use whichever sections the code raises.
 
 ## The goal
 
@@ -37,7 +37,7 @@ The biggest simplicity win is refusing to solve problems we don't have. When a m
 
 Which cases does it handle, and which does it leave? Every solution leaves some. Draw the line before building, as a written list of the cases handled and the cases left, with the reason for each. The cases left are the known defects.
 
-- A case is worth handling when a caller the work is for can reach it, and its failure costs more than the code that prevents it. The callers the work is for are the code that calls it today, the feature it is the foundation for, and for a library, API, or tool, every outside project that uses its public surface. Today's call sites are a floor, never the full list.
+- A case is worth handling when a caller the work is for can reach it, and its failure costs more than the code that prevents it. The callers the work is for are the code that calls it today, the feature it is the foundation for, and for a library, API, or tool, every outside project that uses its public surface. Today's call sites are the minimum, never the full list.
 - Every other case is a known defect and gets no code.
 - A known defect fails loudly, with a clear error. A fallback that hides it is a bug.
 - A finding past the line, from a review or a stress test, joins the known defects, and the work moves on. The work is done when it meets the line, not when the findings run out.
@@ -48,11 +48,11 @@ Which cases does it handle, and which does it leave? Every solution leaves some.
 
 Invalid states are impossible by design, not by convention. When values only make sense together, the type, table, or signature that holds them accepts only the combinations that mean something, so no caller or reader has to know the rule. A rule kept in a comment, a naming habit, or each caller's memory is a convention, and it breaks the first time someone doesn't know it. A check that the values agree is a convention too, because every path that builds them has to remember to run it. Make invalid states unrepresentable, and the checks and the branches for impossible cases go away with them.
 
-- State that moves through stages is a union, one variant per stage, each carrying only its own fields. `{ status: "failed", error } | { status: "done", data }` over `{ status, data?, error? }`, where a done result with an error set means nothing.
+- State that moves through stages is a union, with one variant per stage. Each variant carries only its own fields. `{ status: "failed", error } | { status: "done", data }` over `{ status, data?, error? }`, where a done result with an error set means nothing.
 - A function's parameters list its valid cases. `get({ id } | { slug })` over `get(id?, slug?)`, which accepts both and neither.
 - When a function's inputs work only in certain combinations, the combinations become one union argument. `charge(customer, options)` works only if `options.method: "card"` comes with `customer.cardToken`, and `"invoice"` comes with `customer.billingEmail` and `options.dueDays`. `charge(customer, payment)` with `payment: { method: "card", cardToken } | { method: "invoice", billingEmail, dueDays }` accepts only calls that work. The customer keeps the fields every charge uses.
 - Config that turns on a feature carries that feature's settings inside it. `tls: { cert, key } | undefined` over `tls: boolean` with `cert?` and `key?` beside it.
-- A feature that attaches to several kinds of record gets its own parent table, and every row of the feature points at it with one non-null foreign key. Acknowledgements on posts and messages hang off `acknowledgement_subjects`, and each kind of record joins it through its own link table, `acknowledgement_posts` and `acknowledgement_messages`. The link's primary key on the record and a unique key on the subject make each link one to one. The subject stores its `kind`, and each link table's foreign key includes `kind` fixed to its own value, so a post's link can only reach a post's subject and no subject belongs to a post and a message at once.
+- A feature that attaches to several kinds of record gets its own parent table, and every row of the feature points at it with one non-null foreign key. Acknowledgements on posts and messages point at `acknowledgement_subjects`, and each kind of record joins it through its own link table, `acknowledgement_posts` and `acknowledgement_messages`. The link's primary key on the record and a unique key on the subject make each link one to one. The subject stores its `kind`, and each link table's foreign key includes `kind` fixed to its own value, so a post's link can only reach a post's subject and no subject belongs to a post and a message at once.
 - One fact lives in one place. A stored `count` beside the list it counts drifts from it, so compute it.
 - A rule the types or the schema can't express, such as `start` before `end`, lives in one constructor or one CHECK constraint, and every value goes through it.
 
@@ -64,7 +64,7 @@ Who does a failure land on? Code is trusted when its failure lands on whoever ca
 
 - Trusted code leans on the guards that come free. For a hook in a TypeScript library, a `readonly` argument type is enough, and a developer who casts around it owns what follows.
 - An untrusted boundary accepts the inputs the happy path needs and rejects everything else with a loud error. One allowlist covers every bad input. Untrusted code runs where its failure stays inside its own limits, such as a sandbox with time and memory caps.
-- Parse, don't validate. Data that crosses I/O is decoded once where it enters, then trusted everywhere inside. A config file the user wrote gets a clear parse error, not a sandbox.
+- Parse, don't validate. Decode data that crosses I/O once where it enters, then trust it everywhere inside. A config file the user wrote gets a clear parse error, not a sandbox.
 - Guard once, at the boundary. A check repeated in an inner layer guards nothing.
 - A value the types guarantee gets no runtime check.
 

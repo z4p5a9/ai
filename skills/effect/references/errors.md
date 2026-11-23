@@ -35,7 +35,7 @@ Each operation exposes errors that describe its own failures. When it calls a lo
 
 ## Reasons
 
-A `reason` also wraps the error this one was made from, typed, so callers can still reach it by tag. It comes on top of `cause`, never instead of it, since logs and tools follow `cause` only. Use it when callers should branch on the wrapped error, and leave it out when the source is only for the log. A `reason` is never a label for a kind of failure. Each distinct failure is its own class in the operation's union.
+A `reason` also wraps the error this one was made from, with its type kept, so callers can still reach it by tag. It comes on top of `cause`, never instead of it, since logs and tools follow `cause` only. Use it when callers should branch on the wrapped error, and leave it out when the source is only for the log. A `reason` is never a label for a kind of failure. Each distinct failure is its own class in the operation's union.
 
 ```ts
 class RateLimitError extends Data.TaggedError("RateLimitError")<{ readonly retryAfter: number }> {}

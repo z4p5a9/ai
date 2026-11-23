@@ -7,13 +7,13 @@ description: Conventions for writing custom oxlint rules in a JS plugin. Use whe
 
 Every rule is **portable**. It runs in another project, with other paths, packages, build setups, module systems, and runtimes, by changing only its config. Rules get copied between projects, so anything tied to one repository is a bug.
 
-The installed `@oxlint/plugins` (`index.d.ts`) and `oxlint/plugins-dev` are the authoritative API for the pinned version. JS plugins are alpha and outside semver, so check them before relying on anything in `references/api.md`. The `coding`, `commenting`, and `testing` skills apply alongside this one.
+The `index.d.ts` of the installed `@oxlint/plugins`, and the installed `oxlint/plugins-dev`, are the source of truth for the API of the pinned version. JS plugins are alpha and outside semver, so check them before relying on anything in `references/api.md`. The `coding`, `commenting`, and `testing` skills also apply.
 
 ## Steps
 
 ### 1. Check that nothing covers it already
 
-Look, in order, for a native oxlint rule (`oxlint --rules`), a configurable native ban (`no-restricted-imports`, `no-restricted-properties`, `no-restricted-globals`), a type-aware `typescript/*` rule, a compiler option, or a diagnostic of a language service the project already runs.
+Look, in order, for a native oxlint rule, a configurable native ban, a type-aware `typescript/*` rule, a compiler option, or a diagnostic of a language service the project already runs. `oxlint --rules` lists the native rules. The configurable native bans are `no-restricted-imports`, `no-restricted-properties`, and `no-restricted-globals`.
 
 Done when you can name what covers the check, or name why each of them falls short.
 
@@ -60,7 +60,7 @@ tools/oxlint-plugins/
 
 - The package imports nothing from the rest of the repository, so it moves to another project unchanged.
 - A plugin groups rules by what they need to know. Rules for any TypeScript go in one plugin, rules for a specific library in its own plugin named `<plugin>-<library>`.
-- A rule file exports one `const <ruleIdInCamelCase>Rule = defineRule({ ... })` with a one-line doc comment in the third person ("Disallows ...").
+- A rule file exports one `const <ruleIdInCamelCase>Rule = defineRule({ ... })` with a one-line doc comment in the third person, such as "Disallows ...".
 - `index.ts` imports each rule and lists it under its id, sorted by id.
 - A helper moves into `shared/` once a second rule needs it.
 
@@ -124,8 +124,8 @@ export const consistentSiblingImportRule = defineRule({
 - `meta.type` is `problem` for code that is wrong or breaks a project rule, `suggestion` for a better form of working code, and `layout` for whitespace.
 - Find a library's local names from the file's import declarations, in both the named and the namespace form, once per file. A call counts only when its namespace was imported from that library.
 - Resolve a global through `context.sourceCode.getScope(node)`, so a local binding with the same name is never reported.
-- Visit the most specific node type and return early. An esquery selector (`'CallExpression[callee.property.name="sleep"]'`) is fine when it reads shorter than the guards it replaces.
-- JS rules see syntax only, with no type information. A rule reports what the file's syntax proves and accepts that it misses the rest. Resolving aliases or declarations across files is rebuilding a type checker; push that check to a type-aware tool (step 1) instead.
+- Visit the most specific node type and return early. An esquery selector, such as `'CallExpression[callee.property.name="sleep"]'`, is fine when it reads shorter than the guards it replaces.
+- JS rules see syntax only, with no type information. A rule reports what the file's syntax proves and accepts that it misses the rest. Resolving aliases or declarations across files means rebuilding a type checker. Push that check to a type-aware tool from step 1 instead.
 - Read the filesystem only when the concern is about the filesystem, and cache each lookup in a module-level `Map` keyed by directory.
 
 ## Options
@@ -167,7 +167,7 @@ A fixer returns `null` for the cases in which it does not apply. A fix keeps com
 - A rule that applies outside tests is turned off for test files in the config. It never matches `.test.` itself.
 - Import paths are read as written, with or without an extension, relative or through a subpath import. The form a fix writes comes from an option.
 - Paths are split with `node:path`, so separators work on every platform.
-- Runtime globals a rule restricts (`process`, `window`) come from options, unless the plugin targets that runtime.
+- Runtime globals a rule restricts, such as `process` and `window`, come from options, unless the plugin targets that runtime.
 
 ## Testing
 

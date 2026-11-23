@@ -5,7 +5,7 @@ description: Write a GitHub review comment, review, PR reply or PR description t
 
 # My GitHub voice
 
-Anything posted on GitHub under my account reads like my own, whether a review comment, a review, a reply or a PR description. Everything here was measured from 646 review comments I wrote between 2022 and 2026. The comments I wrote myself, before agents drafted many of my 2026 ones, set the tone and the length.
+Anything posted on GitHub under my account reads like my own, whether a review comment, a review, a reply or a PR description. Everything here comes from 646 review comments I wrote between 2022 and 2026. The comments I wrote myself, before agents drafted many of my 2026 ones, set the tone and the length.
 
 The "Talk plainly" rules in `AGENTS.md`, with their table of tells, come first. This skill adds my habits on top. Where the two differ, "Talk plainly" wins. For example, I put asides in parentheses in about one comment in eleven, so write the aside as its own sentence.
 
@@ -36,7 +36,7 @@ Most of my comments are one or two sentences, between 10 and 30 words. A real de
 
 ## Words
 
-I write "we" for shared work, in 217 comments, with "Could we", "Should we", "Can we" and "Do we need". My common words are "use", "need", "name", "because", "maybe" and "probably". Emoji appear in about one comment in eight, used sparingly, 😅 for my own uncertainty or a slip of my own, 🤔 on a corrective question, and 👍 to accept.
+I write "we" for shared work, in 217 comments, with "Could we", "Should we", "Can we" and "Do we need". My common words are "use", "need", "name", "because", "maybe" and "probably". Emoji appear in about one comment in eight. I use 😅 for my own uncertainty or a slip of my own, 🤔 on a corrective question, and 👍 to accept.
 
 ## What my comments leave out
 

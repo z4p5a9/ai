@@ -1,6 +1,6 @@
 # Testing
 
-Use this when writing an Effect test, faking a service, driving time, waiting on a fiber in a test, or providing config to a test.
+Use this when writing an Effect test, faking a service, controlling time, waiting on a fiber in a test, or providing config to a test.
 
 ## Writing a test
 
@@ -34,7 +34,7 @@ const watched = Layer.succeed(Head.Head, {
 });
 ```
 
-`Layer.mock(Service, { member })` is a partial fake whose missing members fail with a defect when used, for a test that touches one member and wants the rest to be loud.
+`Layer.mock(Service, { member })` is a partial fake whose missing members fail with a defect when used, for a test that touches one member and wants a call to any other member to fail.
 
 A fake that many tests share, such as a recording sender or a database harness, is a module in the package's `testing/` directory. Its layer provides the real service tag, and its control and inspection surface is a second `Context.Service` tag provided by the same layer with `Layer.effectContext`, so the production interface gains nothing for the test's sake. Production code depends only on the real tag.
 
@@ -87,7 +87,7 @@ const log = yield* WriteLog.WriteLog.make.pipe(
 
 ## Property tests
 
-A property test states a rule that holds for every input, such as decoding what was encoded gives the original back, and runs it against generated inputs. A parser, codec, smart constructor, or branded schema gets one, because those are the places where a rule spans more inputs than a person would write down.
+A property test states a rule that holds for every input, such as decoding what was encoded gives the original back. It runs the rule against generated inputs. A parser, codec, smart constructor, or branded schema gets one, because those are the places where a rule spans more inputs than a person would write down.
 
 `it.prop` takes schemas or fast-check arbitraries by name and passes generated values to the test. A schema generates values that satisfy its checks, so a branded schema needs no extra generator.
 

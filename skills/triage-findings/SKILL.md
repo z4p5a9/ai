@@ -5,7 +5,7 @@ description: Judge a finding through five checks to a verdict and its evidence. 
 
 # Triage findings
 
-A finding is a claim that something in a change is wrong. Every finding is a hypothesis, whoever raised it, a person, a review bot or your own subagent. Test it through the funnel and act only on what survives. The change ships what it set out to do, with the real problems fixed and nothing added out of fear.
+A finding is a claim that something in a change is wrong. Every finding is a hypothesis, whoever raised it, whether a person, a review bot or your own subagent. Test it through the funnel and act only on what survives. The change ships what it set out to do, with the real problems fixed and nothing added out of fear.
 
 Start from the change's intent, two sentences written from its PR, its issue and its design. Each check reads the finding against that intent.
 
@@ -30,7 +30,7 @@ A claim about behaviour is true only when a run shows it, such as a failing test
 - One that turns on a fact only I know is an ask.
 - One that passes all five is a fix.
 
-When three or more findings attack variations of one mechanism, such as a third edge case of one guard, the mechanism itself becomes an ask instead of the next fix.
+When three or more findings target variations of one mechanism, such as a third edge case of one guard, the mechanism itself becomes an ask instead of the next fix.
 
 Every verdict carries its evidence:
 

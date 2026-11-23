@@ -22,7 +22,7 @@ finding
 
 One review body often holds many findings, including folded nitpicks and "outside diff range" sections. One finding raised by several reviewers is one finding with several sources. A comment with nothing to test, such as a walkthrough summary, is a notice.
 
-A finding about something we already met while building this PR and decided not to tackle is a decline that names that decision. It goes to no investigator.
+A finding about something we already ran into while building this PR and decided not to handle is a decline that names that decision. It goes to no investigator.
 
 Done when the intent is written and every collected comment is a source of a finding or a notice.
 

@@ -5,7 +5,7 @@ description: Propose, question, and retire a project's ADRs in .wiki/adr/. Use w
 
 # ADR
 
-An ADR records a decision we made on a project that the code can't show, kept in `.wiki/adr/` at the project root. It states the decision and why we made it, so neither of us undoes it by accident or argues it again without cause. The code stays the source of truth for how the decision is carried out.
+An ADR records a decision we made on a project that the code can't show. ADRs live in `.wiki/adr/` at the project root. It states the decision and why we made it, so neither of us undoes it by accident or argues it again without cause. The code stays the source of truth for how the decision is carried out.
 
 You change `.wiki/adr/` only after my yes to the exact ADRs you showed me. A yes covers those ADRs as shown, and any change after it comes back to me first.
 
@@ -24,7 +24,7 @@ _Revisit when_: {the condition under which the decision stops holding}.
 
 The title is the decision itself, such as "Records are tombstoned, never deleted", where a topic such as "Deletion strategy" says nothing. `_Rejected_` holds an alternative only when someone would otherwise propose it again, and an ADR without one has no `_Rejected_` line. Every ADR has a `_Revisit when_` line, so either of us can check it against the code and the project and see whether the decision still holds.
 
-An ADR speaks the project's glossary. Every word in it is plain or a glossary term, and a concept that needs a new term goes through the glossary skill.
+An ADR uses the project's glossary. Every word in it is plain or a glossary term, and a concept that needs a new term goes through the glossary skill.
 
 A project without ADRs gets this section in its `AGENTS.md` with its first ADR.
 
@@ -64,14 +64,14 @@ Before you propose an ADR, find a way to make it unnecessary. Try each in order,
 
 ### Retiring
 
-An ADR retires when it stops holding, when its `_Revisit when_` condition comes true, or when the code starts carrying it. A retired ADR is deleted, and git keeps its history. A changed decision is a new ADR with a new number, and the old one is deleted, so ADR-0003 always means the decision it was written for. A rewording that keeps the decision keeps the number.
+An ADR retires when it stops holding, when its `_Revisit when_` condition comes true, or when the code starts carrying it. Delete a retired ADR, and git keeps its history. Write a changed decision as a new ADR with a new number, and delete the old one, so ADR-0003 always means the decision it was written for. A rewording that keeps the decision keeps the number.
 
 ## During our work
 
 ADRs stay live while we work, so you watch for decisions as they happen, in our conversation, in a plan, in code you write, and in code you read. Run the steps below for any change.
 
-- We make or reject a choice that passes What earns an ADR, and Before an ADR finds no way out. Propose an ADR.
-- A plan, a change, or something I say contradicts an ADR. Quote the ADR and name the contradiction. Either the ADR no longer holds and we retire it, or the change gives way. Argue against an ADR only with a reason it didn't weigh.
+- We make or reject a choice that passes "What earns an ADR", and "Before an ADR" finds no way out. Propose an ADR.
+- A plan, a change, or something I say contradicts an ADR. Quote the ADR and name the contradiction. Either the ADR no longer holds and we retire it, or the plan, the change, or what I said is wrong and we bring it in line with the ADR. Argue against an ADR only with a reason it didn't weigh.
 - The code or the project no longer matches an ADR, its `_Revisit when_` condition came true, or the code now carries it. Propose retiring it.
 
 Proposals go in "What I need from you" at the end of the turn, and the work in front of us carries on. A contradiction that blocks the work in front of us goes first.
@@ -82,18 +82,18 @@ Read every ADR in `.wiki/adr/`, and the code each one touches. For a review, che
 
 ## 2. Ask
 
-Ask me what the code and our conversation can't settle, such as a constraint from outside the repo, whether a choice was deliberate, or whether a rejected alternative is out for good. Pin each question with a concrete case. Send every question in one message. Done when every question is settled, or there were none.
+Ask me what the code and our conversation can't settle, such as a constraint from outside the repo, whether a choice was deliberate, or whether a rejected alternative is out for good. Give each question a concrete case. Send every question in one message. Done when every question is settled, or there were none.
 
 ## 3. Draft
 
-Draft every new, changed, and retired ADR. Under each new or changed ADR, note each step of Before an ADR you tried and why it failed. Done when every ADR the change needs is drafted, and each new or changed one has its note.
+Draft every new, changed, and retired ADR. Under each new or changed ADR, note each step of "Before an ADR" you tried and why it failed. Done when every ADR the change needs is drafted, and each new or changed one has its note.
 
 ## 4. Recheck
 
-Recheck every ADR with the draft applied, not only the drafted ones. A review runs 1 and then starts here.
+Recheck every ADR with the draft applied, not only the drafted ones. A review runs step 1 and then starts here.
 
-- Does every ADR pass all four tests of What earns an ADR?
-- Could a step of Before an ADR remove any ADR?
+- Does every ADR pass all four tests of "What earns an ADR"?
+- Could a step of "Before an ADR" remove any ADR?
 - Does every ADR still hold, with its `_Revisit when_` condition still false?
 - Is every title the decision itself, stated as a fact?
 - Would every ADR stay true if the code under it were rewritten?
@@ -104,7 +104,7 @@ Fold every fix into the draft. Done when every check passes, or a finding needs 
 
 ## 5. Propose
 
-Show me every drafted ADR in full, with the old text beside the new for a change, and the reason for each retirement. Under each new or changed ADR, give the evidence from our work that it is needed, and its note from Draft. The note stays out of the ADR. List every finding left open for me. Done when I have seen every ADR in the draft, and then wait for my answer.
+Show me every drafted ADR in full, with the old text beside the new for a change, and the reason for each retirement. Under each new or changed ADR, give the evidence from our work that it is needed, and its note from step 3. The note stays out of the ADR. List every finding left open for me. Done when I have seen every ADR in the draft, and then wait for my answer.
 
 ## 6. Write
 

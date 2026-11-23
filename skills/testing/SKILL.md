@@ -5,14 +5,14 @@ description: Conventions for writing tests in any language. Use whenever you rea
 
 # Testing
 
-Every rule here is language and test suite neutral. The project's own test rules come first, and this skill fills what they leave open. Translate it into the project's language, test suite, assertion library, and file layout before applying it. Examples are pseudo-code.
+Every rule here is language and test framework neutral. The project's own test rules come first, and this skill fills what they leave open. Translate it into the project's language, test framework, assertion library, and file layout before applying it. Examples are pseudo-code.
 
 ## 1. Read a sample of the project's tests
 
 Read a handful of existing tests before writing one. Pick them two ways:
 
 - The newest tests in the project. How tests get written drifts over time, and the newest ones show the current convention, not the one from three years ago.
-- The tests closest to the code you are touching. A module often has its own patterns, and they only show up in the tests next door.
+- The tests closest to the code you are touching. A module often has its own patterns, and they only show up in the tests beside it.
 
 Done when you can name the conventions those tests share and where the new test fits among them.
 
@@ -32,7 +32,7 @@ describe "checkout"
 
 ### Inline first
 
-Every test builds its own data. Sample objects, constants, and fixtures live inside the test that uses them, even when five tests build the same object five times. Repetition is the price for no test being able to move another.
+Every test builds its own data. Sample objects, constants, and fixtures live inside the test that uses them, even when five tests build the same object five times. Repetition is the price for no test being able to affect another.
 
 A helper may move to the nearest enclosing group when three things hold at once. It is identical across the tests, it is verbose, and giving it a name makes those tests easier to read. It starts inline and earns the move. The file top holds imports only.
 
@@ -51,7 +51,7 @@ test "marks the invoice overdue when due date has passed"
 
 With now = Date.today() this test passes until the day it does not.
 
-Order the code does not guarantee. When the result is a list with no fixed order, the assertion ignores order. Sort before comparing, or use the suite's unordered match.
+Order the code does not guarantee. When the result is a list with no fixed order, the assertion ignores order. Sort before comparing, or use the test framework's unordered match.
 
 ```
 test "returns every active user when two users are active"
@@ -61,7 +61,7 @@ test "returns every active user when two users are active"
 
 A plain == on the unsorted list passes on some runs and fails on others.
 
-Waits on a fixed delay. When the code finishes its work in the background, the test waits on the signal that marks it done, such as an awaited promise, an event, or an item it takes from a queue. Timers the code sets run on the suite's fake clock, which the test advances.
+Waits on a fixed delay. When the code finishes its work in the background, the test waits on the signal that marks it done, such as an awaited promise, an event, or an item it takes from a queue. Timers the code sets run on the test framework's fake clock, which the test advances.
 
 ```
 test "sends the reminder when the job runs"
@@ -74,7 +74,7 @@ With sleep(100) in place of await done, this test passes on a laptop and fails o
 
 ### Group by the code's structure
 
-Group tests with the suite's grouping mechanism so they mirror the code. One group per module or function, nested when the code nests, so a failure reports the path to the behavior that broke.
+Group tests with the test framework's grouping mechanism so they mirror the code. One group per module or function, nested when the code nests, so a failure reports the path to the behavior that broke.
 
 ```
 describe "cart"
@@ -86,7 +86,7 @@ describe "cart"
 
 ### Naming
 
-The name reads outcome first, then the setup that produces it. The enclosing group already names the module or function, so the test name leaves that out. When a test fails, the suite prints the group and the name together, and that line alone says which behavior broke and under what condition.
+The name reads outcome first, then the setup that produces it. The enclosing group already names the module or function, so the test name leaves that out. When a test fails, the test framework prints the group and the name together, and that line alone says which behavior broke and under what condition.
 
 ```
 describe "checkout"
@@ -122,9 +122,9 @@ describe "parseAmount"
 
 Use the real implementation and real infrastructure. Anything that can run inside the test environment is cheap enough. Databases, caches, and brokers all start in a container next to the suite. Set up real data in them and run the real code path.
 
-A stand-in, whether a mock, a fake, or a stub, replaces only what the project does not own and cannot run locally. A third-party API across the wire, a payment provider, an email gateway.
+A stand-in, whether a mock, a fake, or a stub, replaces only what the project does not own and cannot run locally. A third-party API over the network, a payment provider, an email gateway.
 
-A stand-in's setup is test setup. What it returns, what it records, how it fails, all of it is declared inside the test that depends on it, and it follows the same rules as any other input.
+A stand-in's setup is test setup. The test that depends on it declares what it returns, what it records, and how it fails. That setup follows the same rules as any other input.
 
 ```
 test "marks the order paid when the payment provider accepts the charge"
@@ -136,7 +136,7 @@ test "marks the order paid when the payment provider accepts the charge"
 
 ### Test our code, not the library
 
-Third-party libraries and services are assumed to work. A test covers how our code uses them, and the assertion is on our result, never on the library's own behavior.
+Assume third-party libraries and services work. A test covers how our code uses them, and the assertion is on our result, never on the library's own behavior.
 
 ```
 test "stores the hashed password when a user registers"
@@ -148,7 +148,7 @@ There is no test that verifyHash hashes correctly, that is the library's job.
 
 ### Assert the whole shape
 
-When the code gives back a structured value, such as an object or a list, compare it whole against the full expected value. Use strict equality, or a partial match when only part of the shape matters. A mismatch prints the whole diff, and fields nobody thought to check still get checked.
+When the code gives back a structured value, such as an object or a list, compare it whole against the full expected value. Use strict equality, or a partial match when only part of the shape matters. A mismatch prints the whole diff. The comparison also checks fields nobody thought to check.
 
 ```
 receipt = checkout(cart)
