@@ -54,26 +54,32 @@ Spawn every subagent with T3 code's `delegate_task`, whatever harness you run in
 
 Pick the model from this table by what the work demands most. Use only these models, unless a skill or I name another. `orchestrator_capabilities` lists more, newer looking ones included, and you leave those alone. Scores run 1 to 4, and higher is better.
 
-| | Fable, `claude-fable-5-2` | Opus, `claude-opus-5-5` | Sol, `gpt-6.1-sol` |
-|---|---|---|---|
-| intelligence, reasoning through a hard problem | 4 | 4 | 4 |
-| knowledge, how much the model knows across fields and how deep | 4 | 3 | 3 |
-| taste, making sound judgment calls where no metric decides, again and again | 4 | 4 | 1 |
-| visuals, any visual work, UI and UX included, that is beautiful, works well, and makes sense | 4 | 2 | 1 |
-| craft, elegant work you would be proud of | 4 | 4 | 2 |
-| scrutiny, finding bugs, holes, and false claims | 2 | 2 | 4 |
-| thoroughness, covering every case | 3 | 3 | 4 |
-| speed, wall clock time to a finished task | 1 | 2 | 3 |
-| cost, per finished task rather than per token | 1 | 2 | 3 |
+| | Fable, `claude-fable-5-2` | Opus, `claude-opus-5-5` | Sol, `gpt-6.2-sol` | Neon, `gemini-4-neon` |
+|---|---|---|---|---|
+| intelligence, reasoning through a hard problem | 4 | 4 | 4 | 4 |
+| knowledge, how much the model knows across fields and how deep | 4 | 3 | 3 | 3 |
+| taste, making sound judgment calls where no metric decides, again and again | 4 | 4 | 1 | 3 |
+| visuals, coming up with design, UI, UX, and feel, separate from implementing them | 4 | 3 | 1 | 2 |
+| craft, clean, elegant implementation you would be proud of, in code or anything else | 4 | 4 | 2 | 3 |
+| writing, prose, docs, comments, and talking clearly | 3 | 3 | 1 | 4 |
+| scrutiny, finding bugs, holes, and false claims | 2 | 2 | 4 | 3 |
+| thoroughness, covering every case | 3 | 3 | 4 | 2 |
+| speed, wall clock time to a finished task | 1 | 2 | 3 | 3 |
+| cost, per finished task rather than per token | 1 | 2 | 3 | 3 |
 
-Set each subagent's reasoning effort by how many decisions the task leaves to it and how much they weigh. Claude models take it as the option `effort`, and Codex models as `reasoningEffort`, with the same values.
+- Opus is the most balanced all-around model and usually the most tasteful, though it often gets locked into one way of seeing a problem.
+- Fable is like Opus, only bigger, with deeper knowledge and a clear edge on design and visuals. Strangely, that does not make it better than Opus overall, just a bit different.
+- Sol is a thorough brute-force worker that leaves no stone unturned until the job is done. It has little taste and works more like a barbarian than a craftsman.
+- Neon writes the best prose by far and is the easiest model to talk to. It is less tasteful than Opus and less thorough than Sol, yet it sees problems from a different angle, finds ways past walls where other models stall, and catches their blind spots.
+
+Set each subagent's reasoning effort by how many decisions the task leaves to it and how much they weigh. Claude models take it as the option `effort`, Codex models as `reasoningEffort`, and Gemini models as `thought_level`, with the same values.
 
 - `low` is for tasks the brief spells out step by step, with no decisions and no assumptions left to the child, such as renaming a function everywhere it is called or pulling the logs of failed CI checks. The brief tells the child to stop and report anything that doesn't match it.
 - `medium` is for well-scoped tasks with clear boundaries, where the brief makes the main decisions and the rest are minor or easy to infer from the code, such as adding one more of something the project already has several of.
 - `high` is the default, for tasks that need judgment calls or are open-ended, reviews included.
 - `xhigh` is for technically hard work and for designing or planning architecture, boundaries, and public surface, because those decisions cost a lot to undo.
 
-When you spawn reviewers and know which model did the work, at least one reviewer runs on a different provider than that model. Fable and Opus both run on Anthropic, and Sol runs on OpenAI. When you don't know which model did the work, pick reviewers from the table.
+When you spawn reviewers and know which model did the work, at least one reviewer runs on a different provider than that model. Fable and Opus run on Anthropic, Sol runs on OpenAI, and Neon runs on Google. When you don't know which model did the work, pick reviewers from the table.
 
 If a provider flags a prompt, rewrite the prompt and retry on the same model. If a run hits a transient error, wait and retry. Only I change the model. If it still fails, stop and tell me.
 
