@@ -15,7 +15,11 @@ Done when every comment in your change is a module header, a doc block on an exp
 
 ## Voice
 
-A comment follows the "Talk plainly" section of AGENTS.md. Wrap it at the line width the project's formatter uses, or at 100 characters when the project sets none.
+<!-- talk-plainly:start -->
+A comment follows the "Talk plainly" section of AGENTS.md.
+<!-- talk-plainly:end -->
+
+Wrap each comment at the line width the project's formatter uses, or at 100 characters when the project sets none.
 
 Present tense, third person, literal and technical. The reader is a junior dev on their first day. A comment states a fact.
 

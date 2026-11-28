@@ -6,8 +6,11 @@
 # the skills into ${CLAUDE_CONFIG_DIR:-~/.claude}/skills and ~/.gemini/config/skills. No harness
 # shares a folder for AGENTS.md, so the script links it as
 # ${CLAUDE_CONFIG_DIR:-~/.claude}/CLAUDE.md, ${CODEX_HOME:-~/.codex}/AGENTS.md and
-# ~/.gemini/AGENTS.md. It skips a harness whose home folder doesn't exist, and the --create flag
-# makes that folder instead. It removes links to skills deleted from the repo. It leaves any other
+# ~/.gemini/AGENTS.md. For Antigravity, the script renders copies with talk-plainly blocks
+# stripped into .generated/gemini/ and symlinks those instead, while linking unmarked skills
+# directly. It also installs local git hooks so commits, merges, checkouts, and rewrites rerun
+# this script. It skips a harness whose home folder doesn't exist, and the --create flag makes
+# that folder instead. It removes links to skills deleted from the repo. It leaves any other
 # file or link at a destination as it is, and then exits 1.
 set -euo pipefail
 
@@ -15,8 +18,19 @@ repo=$(cd "$(dirname "$0")" && pwd -P)
 claude_home=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
 codex_home=${CODEX_HOME:-$HOME/.codex}
 antigravity_home=$HOME/.gemini
+gemini_generated=$repo/.generated/gemini
+marker_pattern='<!-- talk-plainly:(start|end) -->'
+hook_signature='# Installed by ./install to keep harness links and generated files up to date.'
 create=false
 status=0
+tmp_gemini=''
+
+cleanup() {
+  if [ -n "$tmp_gemini" ] && [ -d "$tmp_gemini" ]; then
+    rm -rf "$tmp_gemini"
+  fi
+}
+trap cleanup EXIT
 
 case "${1:-}" in
   "") ;;
@@ -43,17 +57,174 @@ link() {
   echo "linked $destination"
 }
 
-link_skills() {
+remove_stale_links() {
   local folder=$1
-  mkdir -p "$folder"
-  for dir in "$repo"/skills/*/; do
-    link "${dir%/}" "$folder/$(basename "$dir")"
-  done
+  local destination
   for destination in "$folder"/*; do
     if points_into_repo "$destination" && [ ! -e "$destination" ]; then
       rm "$destination"
       echo "removed $destination"
     fi
+  done
+}
+
+link_skills() {
+  local folder=$1
+  local dir
+  mkdir -p "$folder"
+  for dir in "$repo"/skills/*/; do
+    link "${dir%/}" "$folder/$(basename "$dir")"
+  done
+  remove_stale_links "$folder"
+}
+
+strip_talk_plainly() {
+  local source=$1 destination=$2
+  awk '
+    BEGIN {
+      skipping = 0
+      printed = 0
+      pending_blanks = 0
+      dropped_block = 0
+      failed = 0
+    }
+    $0 == "<!-- talk-plainly:start -->" {
+      if (skipping) {
+        printf "install: %s:%d: nested talk-plainly:start marker\n", FILENAME, FNR > "/dev/stderr"
+        failed = 1
+        exit 1
+      }
+      skipping = 1
+      next
+    }
+    $0 == "<!-- talk-plainly:end -->" {
+      if (!skipping) {
+        printf "install: %s:%d: unexpected talk-plainly:end marker\n", FILENAME, FNR > "/dev/stderr"
+        failed = 1
+        exit 1
+      }
+      skipping = 0
+      dropped_block = 1
+      if (pending_blanks > 1) {
+        pending_blanks = 1
+      }
+      next
+    }
+    skipping {
+      next
+    }
+    $0 == "" {
+      if (dropped_block) {
+        if (printed && pending_blanks == 0) {
+          pending_blanks = 1
+        }
+      } else {
+        pending_blanks++
+      }
+      next
+    }
+    {
+      if (printed) {
+        for (i = 0; i < pending_blanks; i++) {
+          print ""
+        }
+      }
+      print $0
+      printed = 1
+      pending_blanks = 0
+      dropped_block = 0
+    }
+    END {
+      if (!failed && skipping) {
+        printf "install: %s: unclosed talk-plainly:start marker\n", FILENAME > "/dev/stderr"
+        exit 1
+      }
+    }
+  ' "$source" > "$destination"
+}
+
+install_gemini() {
+  local dir name file matches
+  local check_paths=()
+
+  mkdir -p "$repo/.generated"
+  tmp_gemini=$(mktemp -d "$repo/.generated/.gemini.XXXXXX")
+  mkdir -p "$tmp_gemini/skills"
+
+  strip_talk_plainly "$repo/AGENTS.md" "$tmp_gemini/AGENTS.md"
+  check_paths+=("$tmp_gemini/AGENTS.md")
+
+  for dir in "$repo"/skills/*/; do
+    name=$(basename "$dir")
+    if grep -rqE "$marker_pattern" "$dir"; then
+      cp -R "${dir%/}" "$tmp_gemini/skills/$name"
+      while IFS= read -r -d '' file; do
+        if grep -qE "$marker_pattern" "$file"; then
+          strip_talk_plainly "$file" "$file.tmp"
+          mv "$file.tmp" "$file"
+        fi
+      done < <(find "$tmp_gemini/skills/$name" -type f -print0)
+      check_paths+=("$tmp_gemini/skills/$name")
+    else
+      check_paths+=("${dir%/}")
+    fi
+  done
+
+  if matches=$(grep -rni 'talk plainly' "${check_paths[@]}"); then
+    echo "install: unmarked \"Talk plainly\" reference remains in Gemini files:" >&2
+    printf '%s\n' "$matches" >&2
+    exit 1
+  fi
+
+  rm -rf "$gemini_generated"
+  mv "$tmp_gemini" "$gemini_generated"
+  tmp_gemini=''
+
+  link "$gemini_generated/AGENTS.md" "$antigravity_home/AGENTS.md"
+
+  mkdir -p "$antigravity_home/config/skills"
+  for dir in "$repo"/skills/*/; do
+    name=$(basename "$dir")
+    if [ -d "$gemini_generated/skills/$name" ]; then
+      link "$gemini_generated/skills/$name" "$antigravity_home/config/skills/$name"
+    else
+      link "${dir%/}" "$antigravity_home/config/skills/$name"
+    fi
+  done
+  remove_stale_links "$antigravity_home/config/skills"
+}
+
+install_git_hooks() {
+  local hooks_dir hook hook_path hook_content
+  hooks_dir=$(git -C "$repo" rev-parse --git-path hooks 2>/dev/null || true)
+  [ -n "$hooks_dir" ] || return 0
+  if [[ "$hooks_dir" != /* ]]; then
+    hooks_dir="$repo/$hooks_dir"
+  fi
+  [ -d "$hooks_dir" ] || return 0
+
+  hook_content=$(cat <<EOF
+#!/usr/bin/env bash
+$hook_signature
+exec "\$(git rev-parse --show-toplevel)/install"
+EOF
+)
+
+  for hook in post-commit post-merge post-checkout post-rewrite; do
+    hook_path="$hooks_dir/$hook"
+    if [ -f "$hook_path" ]; then
+      if [ -x "$hook_path" ] && [ "$(cat "$hook_path")" = "$hook_content" ]; then
+        continue
+      fi
+      if ! grep -Fq "$hook_signature" "$hook_path"; then
+        echo "install: $hook_path exists and wasn't installed by this repo, left as it is" >&2
+        status=1
+        continue
+      fi
+    fi
+    printf '%s\n' "$hook_content" > "$hook_path"
+    chmod +x "$hook_path"
+    echo "installed hook $hook"
   done
 }
 
@@ -80,8 +251,9 @@ if harness_home "$codex_home"; then
 fi
 
 if harness_home "$antigravity_home"; then
-  link "$repo/AGENTS.md" "$antigravity_home/AGENTS.md"
-  link_skills "$antigravity_home/config/skills"
+  install_gemini
 fi
+
+install_git_hooks
 
 exit "$status"
