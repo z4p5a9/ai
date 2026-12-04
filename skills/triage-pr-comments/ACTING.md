@@ -6,7 +6,7 @@ Make the fixes, each with the remedy from the report. Change only what the fix n
 
 When the investigator showed the bug with a run, turn that run into a test if the project tests that kind of thing. Watch it fail before the fix and pass after.
 
-Run the project's checks and fix what they report. Commit each fix on its own with the `commit-message` skill, so its reply can link to the commit, then push.
+Run the project's checks and fix what they report. Commit each fix on its own with the `commit` skill, so its reply can link to the commit, then push.
 
 Done when every fix is pushed and the checks pass.
 

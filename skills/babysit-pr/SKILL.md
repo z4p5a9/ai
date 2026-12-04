@@ -19,7 +19,7 @@ Read what woke you, then handle what applies, in this order:
 
 1. A conflict with the base comes first, because the rebase pushes new commits and every check runs again. Rebase with the `rebase` skill, force-push with the `git` skill, and end the pass there.
 2. New comments and reviews go through the `triage-pr-comments` skill, on autopilot.
-3. For a failed check, read its log. When this PR caused it, fix it, commit with the `commit-message` skill and push. When the base fails the same way, or the check passes after one `gh run rerun --failed`, it belongs to someone else.
+3. For a failed check, read its log. When this PR caused it, fix it, commit with the `commit` skill and push. When the base fails the same way, or the check passes after one `gh run rerun --failed`, it belongs to someone else.
 
 Done when every item that woke you is handled and every fix is pushed. Then end your turn.
 
