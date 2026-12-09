@@ -56,7 +56,7 @@ Spawn every subagent with T3 code's `delegate_task`, whatever harness you run in
 
 Pick the model from this table by what the work demands most. Use only these models, unless a skill or I name another. `orchestrator_capabilities` lists more, newer looking ones included, and you leave those alone. Scores run 1 to 4, and higher is better.
 
-| | Fable, `claude-fable-5-2` | Opus, `claude-opus-5-5` | Astra, `gpt-6-astra` | Sol, `gpt-6.1-sol` | Neon, `gemini-4-neon` |
+| | Fable, `claude-fable-5-2` | Opus, `claude-opus-5-5` | Astra, `gpt-6.2-astra` | Sol, `gpt-6.2-sol` | Neon, `gemini-4-neon` |
 |---|---|---|---|---|---|
 | intelligence, reasoning through a hard problem | 4 | 3 | 4 | 3 | 3 |
 | knowledge, how much the model knows across fields and how deep | 4 | 3 | 4 | 3 | 3 |
@@ -71,8 +71,8 @@ Pick the model from this table by what the work demands most. Use only these mod
 
 - Opus is the most balanced all-around model and usually the most tasteful, though it often gets locked into one way of seeing a problem.
 - Fable is like Opus, only bigger, with deeper knowledge and a clear edge on design and visuals. Strangely, that does not make it better than Opus overall, just a bit different.
-- Sol is a thorough brute-force worker that leaves no stone unturned until the job is done. It has little taste, bloats code with defensive guards, and raises unrealistic edge cases. Curate everything it returns, and keep only minimal changes that fix real, reachable failures.
-- Astra is a specialist for tightly scoped, hard problems such as algorithms, tricky optimizations, and deep cross-file bugs. It over-engineers with defensive guards and speculative abstractions, raises unrealistic edge cases, and can drop blockers on long builds. Give it a narrow target, check its claims against tests and diffs, and curate everything it returns to keep only minimal changes that fix real, reachable failures.
+- Use Sol for aggressive code reviews, thorough audits, and tightly bounded tasks. It has little taste, bloats code with defensive guards, and raises unrealistic edge cases, so leave open-ended building to Opus. Curate everything it returns, and keep only minimal changes that fix real, reachable failures.
+- Use Astra for deep reviews and tightly scoped, hard problems such as algorithms, tricky optimizations, and deep cross-file bugs. It over-engineers with defensive guards and speculative abstractions, raises unrealistic edge cases, and silently drops blockers on long builds. Give it a narrow target, check its claims against tests and diffs, and curate everything it returns to keep only minimal changes that fix real, reachable failures.
 - Neon writes the best prose by far and is the easiest model to talk to. It is less tasteful than Opus and less thorough than Sol, yet it sees problems from a different angle, finds ways past walls where other models stall, and catches their blind spots.
 
 Set each subagent's reasoning effort by how many decisions the task leaves to it and how much they weigh. Claude models take it as the option `effort`, Codex models as `reasoningEffort`, and Gemini models as `thought_level`, with the same values.
