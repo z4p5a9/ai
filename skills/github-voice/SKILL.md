@@ -7,7 +7,11 @@ description: Write a GitHub review comment, review, PR reply or PR description t
 
 Anything posted on GitHub under my account reads like my own, whether a review comment, a review, a reply or a PR description. Everything here comes from 646 review comments I wrote between 2022 and 2026. The comments I wrote myself, before agents drafted many of my 2026 ones, set the tone and the length.
 
-The "Talk plainly" rules in `AGENTS.md` come first. This skill adds my habits on top. Where the two differ, "Talk plainly" wins. For example, I put asides in parentheses in about one comment in eleven, so write the aside as its own sentence.
+The "Punctuation and formatting" section of `AGENTS.md` comes first. This skill adds my habits on top. Where the two differ, `AGENTS.md` wins.
+
+<!-- only: claude, codex -->
+The "Plain prose" section of `AGENTS.md`, with its table of tells, also comes before this skill.
+<!-- /only -->
 
 Every comment, review and reply an agent posts on GitHub from my account ends with a blank line and `*Posted by Alkis's agent*` on its own line, so a teammate can tell it from my own words. A PR description ends at its last section. You comment on PRs, and I merge them. A review you submit takes the event `COMMENT`, unless your brief says to approve.
 
@@ -22,7 +26,11 @@ A PR description follows the project's template and PR rules first, and this ski
 5. End at the decision. A proposal often ends as a question, such as "Could we ...?" or "Should this be ... instead?". The comment ends when the point is made.
 6. An optional comment starts with "Nitpick", and may end with "feel free to ignore it".
 
-Before it goes out, reread the text against the "Talk plainly" section of `AGENTS.md` and rewrite whatever breaks it.
+Before it goes out, reread the text against the "Punctuation and formatting" section of `AGENTS.md` and rewrite whatever breaks it.
+
+<!-- only: claude, codex -->
+Reread it against the "Plain prose" section of `AGENTS.md`, its table of tells included, and rewrite whatever breaks it.
+<!-- /only -->
 
 ## Mix it up
 

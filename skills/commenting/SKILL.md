@@ -15,9 +15,9 @@ Done when every comment in your change is a module header, a doc block on an exp
 
 ## Voice
 
-A comment follows the "Talk plainly" section of AGENTS.md. Wrap it at the line width the project's formatter uses, or at 100 characters when the project sets none.
+Write comments as impersonal API reference documentation, in the register of Go doc or Rust standard library docs. Present tense, third person, declarative, and technical. A comment states a fact rather than addressing or coaching the reader.
 
-Present tense, third person, literal and technical. The reader is a junior dev on their first day. A comment states a fact.
+Follow the "Punctuation and formatting" section of `AGENTS.md`, and wrap each comment at the line width the project's formatter uses, or at 100 characters when the project sets none.
 
 A comment is complete on its own. It calls things by the names a reader would search for and carries its own reason, without pointing at another comment or a document elsewhere.
 
@@ -95,5 +95,6 @@ Read every comment you wrote as a junior dev on their first day, with only the c
 
 - Nothing to look up. Every term either reads plain or carries its own explanation.
 - Nothing restated. The comment says nothing the name, the signature, or the type already says.
+- Reference register. Present tense, third person, and declarative, reading like API documentation.
 
-Done when every comment passes both.
+Done when every comment passes all three.
