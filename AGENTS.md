@@ -56,7 +56,7 @@ Spawn every subagent with T3 code's `delegate_task`, whatever harness you run in
 
 Pick the model from this table by what the work demands most. Use only these models, unless a skill or I name another. `orchestrator_capabilities` lists more, newer looking ones included, and you leave those alone. Scores run 1 to 4, and higher is better.
 
-| | Fable, `claude-fable-5-2` | Opus, `claude-opus-5-5` | Astra, `gpt-6.2-astra` | Sol, `gpt-6.2-sol` | Neon, `gemini-4-neon` |
+| | Fable, `claude-fable-5-2` | Opus, `claude-opus-5-5` | Astra, `gpt-6-astra` | Sol, `gpt-6.1-sol` | Neon, `gemini-4-neon` |
 |---|---|---|---|---|---|
 | intelligence, reasoning through a hard problem | 4 | 3 | 4 | 3 | 3 |
 | knowledge, how much the model knows across fields and how deep | 4 | 3 | 4 | 3 | 3 |
