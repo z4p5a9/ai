@@ -1,33 +1,36 @@
 #!/usr/bin/env bash
 # Links this repo's AGENTS.md and skills into each agent harness on this machine. Safe to rerun.
 #
-# Every skills/<name> goes into ~/.agents/skills, which Codex and other harnesses that follow
-# that convention read. Claude Code and Antigravity ignore that folder, so the script also links
-# the skills into ${CLAUDE_CONFIG_DIR:-~/.claude}/skills and ~/.gemini/config/skills. No harness
-# shares a folder for AGENTS.md, so the script links it as
-# ${CLAUDE_CONFIG_DIR:-~/.claude}/CLAUDE.md, ${CODEX_HOME:-~/.codex}/AGENTS.md and
-# ~/.gemini/AGENTS.md. For Antigravity, the script renders copies with talk-plainly blocks
-# stripped into .generated/gemini/ and symlinks those instead, while linking unmarked skills
-# directly. It also installs local git hooks so commits, merges, checkouts, and rewrites rerun
-# this script. It skips a harness whose home folder doesn't exist, and the --create flag makes
-# that folder instead. It removes links to skills deleted from the repo. It leaves any other
-# file or link at a destination as it is, and then exits 1.
+# Files may wrap harness-specific sections in <!-- only: target1, target2 --> and <!-- /only -->
+# blocks, where valid targets are claude, codex, gemini, and agents. Any marked file is rendered
+# per target into .generated/<target>/ with marker lines stripped and non-matching blocks removed,
+# while unmarked files and skills link straight into the repo.
+#
+# Shared skills go into ~/.agents/skills using the agents target. Claude Code and Antigravity
+# ignore that folder, so their skills link into ${CLAUDE_CONFIG_DIR:-~/.claude}/skills and
+# ~/.gemini/config/skills. Codex reads ~/.agents/skills too, so ~/.codex/skills only receives
+# links for skills whose codex render differs from the agents render. AGENTS.md links into
+# ${CLAUDE_CONFIG_DIR:-~/.claude}/CLAUDE.md, ${CODEX_HOME:-~/.codex}/AGENTS.md, and
+# ~/.gemini/AGENTS.md. The script also installs local git hooks so commits, merges, checkouts,
+# and rewrites rerun it. It skips a harness whose home folder doesn't exist, and the --create flag
+# makes that folder instead. It removes stale repo links, leaves any other file or link as it is,
+# and exits 1 if it had to skip one.
 set -euo pipefail
 
 repo=$(cd "$(dirname "$0")" && pwd -P)
 claude_home=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
 codex_home=${CODEX_HOME:-$HOME/.codex}
 antigravity_home=$HOME/.gemini
-gemini_generated=$repo/.generated/gemini
-marker_pattern='<!-- talk-plainly:(start|end) -->'
+generated_dir=$repo/.generated
+marker_pattern='^[[:space:]]*<!--[[:space:]]*/?only([[:space:]:]|-->|$)'
 hook_signature='# Installed by ./install to keep harness links and generated files up to date.'
 create=false
 status=0
-tmp_gemini=''
+tmp_generated=''
 
 cleanup() {
-  if [ -n "$tmp_gemini" ] && [ -d "$tmp_gemini" ]; then
-    rm -rf "$tmp_gemini"
+  if [ -n "$tmp_generated" ] && [ -d "$tmp_generated" ]; then
+    rm -rf "$tmp_generated"
   fi
 }
 trap cleanup EXIT
@@ -60,6 +63,7 @@ link() {
 remove_stale_links() {
   local folder=$1
   local destination
+  [ -d "$folder" ] || return 0
   for destination in "$folder"/*; do
     if points_into_repo "$destination" && [ ! -e "$destination" ]; then
       rm "$destination"
@@ -68,47 +72,75 @@ remove_stale_links() {
   done
 }
 
-link_skills() {
-  local folder=$1
-  local dir
-  mkdir -p "$folder"
-  for dir in "$repo"/skills/*/; do
-    link "${dir%/}" "$folder/$(basename "$dir")"
-  done
-  remove_stale_links "$folder"
-}
-
-strip_talk_plainly() {
-  local source=$1 destination=$2
-  awk '
+render_for_target() {
+  local target=$1 source=$2 destination=$3
+  awk -v target="$target" '
     BEGIN {
+      valid["claude"] = 1
+      valid["codex"] = 1
+      valid["gemini"] = 1
+      valid["agents"] = 1
+      in_block = 0
       skipping = 0
       printed = 0
       pending_blanks = 0
       dropped_block = 0
       failed = 0
     }
-    $0 == "<!-- talk-plainly:start -->" {
-      if (skipping) {
-        printf "install: %s:%d: nested talk-plainly:start marker\n", FILENAME, FNR > "/dev/stderr"
-        failed = 1
-        exit 1
+    /^[[:space:]]*<!--[[:space:]]*\/?only([[:space:]:]|-->|$)/ {
+      line = $0
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", line)
+      if (line ~ /^<!--[[:space:]]*\/only[[:space:]]*-->$/) {
+        if (!in_block) {
+          printf "install: %s:%d: unexpected <!-- /only --> marker\n", FILENAME, FNR > "/dev/stderr"
+          failed = 1
+          exit 1
+        }
+        if (skipping) {
+          dropped_block = 1
+          if (pending_blanks > 1) {
+            pending_blanks = 1
+          }
+        }
+        in_block = 0
+        skipping = 0
+        next
       }
-      skipping = 1
-      next
-    }
-    $0 == "<!-- talk-plainly:end -->" {
-      if (!skipping) {
-        printf "install: %s:%d: unexpected talk-plainly:end marker\n", FILENAME, FNR > "/dev/stderr"
-        failed = 1
-        exit 1
+      if (line ~ /^<!--[[:space:]]*only:[[:space:]]*.*-->$/) {
+        if (in_block) {
+          printf "install: %s:%d: nested <!-- only: ... --> marker\n", FILENAME, FNR > "/dev/stderr"
+          failed = 1
+          exit 1
+        }
+        spec = line
+        sub(/^<!--[[:space:]]*only:[[:space:]]*/, "", spec)
+        sub(/[[:space:]]*-->$/, "", spec)
+        n = split(spec, items, ",")
+        if (spec == "" || n == 0) {
+          printf "install: %s:%d: empty target list in <!-- only: --> marker\n", FILENAME, FNR > "/dev/stderr"
+          failed = 1
+          exit 1
+        }
+        matched = 0
+        for (i = 1; i <= n; i++) {
+          name = items[i]
+          gsub(/^[[:space:]]+|[[:space:]]+$/, "", name)
+          if (!(name in valid)) {
+            printf "install: %s:%d: unknown target \"%s\" in <!-- only: --> marker\n", FILENAME, FNR, name > "/dev/stderr"
+            failed = 1
+            exit 1
+          }
+          if (name == target) {
+            matched = 1
+          }
+        }
+        in_block = 1
+        skipping = !matched
+        next
       }
-      skipping = 0
-      dropped_block = 1
-      if (pending_blanks > 1) {
-        pending_blanks = 1
-      }
-      next
+      printf "install: %s:%d: malformed only marker: %s\n", FILENAME, FNR, line > "/dev/stderr"
+      failed = 1
+      exit 1
     }
     skipping {
       next
@@ -135,63 +167,95 @@ strip_talk_plainly() {
       dropped_block = 0
     }
     END {
-      if (!failed && skipping) {
-        printf "install: %s: unclosed talk-plainly:start marker\n", FILENAME > "/dev/stderr"
+      if (!failed && in_block) {
+        printf "install: %s: unclosed <!-- only: ... --> marker\n", FILENAME > "/dev/stderr"
         exit 1
       }
     }
   ' "$source" > "$destination"
 }
 
-install_gemini() {
-  local dir name file matches
-  local check_paths=()
-
-  mkdir -p "$repo/.generated"
-  tmp_gemini=$(mktemp -d "$repo/.generated/.gemini.XXXXXX")
-  mkdir -p "$tmp_gemini/skills"
-
-  strip_talk_plainly "$repo/AGENTS.md" "$tmp_gemini/AGENTS.md"
-  check_paths+=("$tmp_gemini/AGENTS.md")
-
-  for dir in "$repo"/skills/*/; do
-    name=$(basename "$dir")
-    if grep -rqE "$marker_pattern" "$dir"; then
-      cp -R "${dir%/}" "$tmp_gemini/skills/$name"
-      while IFS= read -r -d '' file; do
-        if grep -qE "$marker_pattern" "$file"; then
-          strip_talk_plainly "$file" "$file.tmp"
-          mv "$file.tmp" "$file"
-        fi
-      done < <(find "$tmp_gemini/skills/$name" -type f -print0)
-      check_paths+=("$tmp_gemini/skills/$name")
-    else
-      check_paths+=("${dir%/}")
+render_skill_for_target() {
+  local target=$1 source_dir=$2 destination_dir=$3
+  local file
+  cp -R "$source_dir" "$destination_dir"
+  while IFS= read -r -d '' file; do
+    if grep -IqE "$marker_pattern" "$file"; then
+      render_for_target "$target" "$file" "$file.tmp"
+      mv "$file.tmp" "$file"
     fi
+  done < <(find "$destination_dir" -type f -print0)
+}
+
+build_generated() {
+  local target dir name
+  mkdir -p "$generated_dir"
+  tmp_generated=$(mktemp -d "$generated_dir/.build.XXXXXX")
+
+  for target in claude codex gemini agents; do
+    mkdir -p "$tmp_generated/$target/skills"
   done
 
-  if matches=$(grep -rni 'talk plainly' "${check_paths[@]}"); then
-    echo "install: unmarked \"Talk plainly\" reference remains in Gemini files:" >&2
-    printf '%s\n' "$matches" >&2
-    exit 1
+  if grep -IqE "$marker_pattern" "$repo/AGENTS.md"; then
+    for target in claude codex gemini; do
+      render_for_target "$target" "$repo/AGENTS.md" "$tmp_generated/$target/AGENTS.md"
+    done
   fi
 
-  rm -rf "$gemini_generated"
-  mv "$tmp_gemini" "$gemini_generated"
-  tmp_gemini=''
-
-  link "$gemini_generated/AGENTS.md" "$antigravity_home/AGENTS.md"
-
-  mkdir -p "$antigravity_home/config/skills"
   for dir in "$repo"/skills/*/; do
     name=$(basename "$dir")
-    if [ -d "$gemini_generated/skills/$name" ]; then
-      link "$gemini_generated/skills/$name" "$antigravity_home/config/skills/$name"
-    else
-      link "${dir%/}" "$antigravity_home/config/skills/$name"
+    if grep -rqIE "$marker_pattern" "$dir"; then
+      for target in claude codex gemini agents; do
+        render_skill_for_target "$target" "${dir%/}" "$tmp_generated/$target/skills/$name"
+      done
+      if diff -rq "$tmp_generated/codex/skills/$name" "$tmp_generated/agents/skills/$name" >/dev/null; then
+        rm -rf "$tmp_generated/codex/skills/$name"
+      fi
     fi
   done
-  remove_stale_links "$antigravity_home/config/skills"
+
+  for target in claude codex gemini agents; do
+    rm -rf "$generated_dir/$target"
+    mv "$tmp_generated/$target" "$generated_dir/$target"
+  done
+  rmdir "$tmp_generated"
+  tmp_generated=''
+}
+
+link_agents_md() {
+  local target=$1 destination=$2
+  if [ -f "$generated_dir/$target/AGENTS.md" ]; then
+    link "$generated_dir/$target/AGENTS.md" "$destination"
+  else
+    link "$repo/AGENTS.md" "$destination"
+  fi
+}
+
+link_skills() {
+  local target=$1 folder=$2
+  local dir name
+  mkdir -p "$folder"
+  for dir in "$repo"/skills/*/; do
+    name=$(basename "$dir")
+    if [ -d "$generated_dir/$target/skills/$name" ]; then
+      link "$generated_dir/$target/skills/$name" "$folder/$name"
+    else
+      link "${dir%/}" "$folder/$name"
+    fi
+  done
+  remove_stale_links "$folder"
+}
+
+link_codex_skill_overrides() {
+  local folder=$1
+  local dir name
+  for dir in "$generated_dir"/codex/skills/*/; do
+    [ -d "$dir" ] || continue
+    name=$(basename "$dir")
+    mkdir -p "$folder"
+    link "${dir%/}" "$folder/$name"
+  done
+  remove_stale_links "$folder"
 }
 
 install_git_hooks() {
@@ -239,19 +303,23 @@ harness_home() {
   return 1
 }
 
-link_skills "$HOME/.agents/skills"
+build_generated
+
+link_skills agents "$HOME/.agents/skills"
 
 if harness_home "$claude_home"; then
-  link "$repo/AGENTS.md" "$claude_home/CLAUDE.md"
-  link_skills "$claude_home/skills"
+  link_agents_md claude "$claude_home/CLAUDE.md"
+  link_skills claude "$claude_home/skills"
 fi
 
 if harness_home "$codex_home"; then
-  link "$repo/AGENTS.md" "$codex_home/AGENTS.md"
+  link_agents_md codex "$codex_home/AGENTS.md"
+  link_codex_skill_overrides "$codex_home/skills"
 fi
 
 if harness_home "$antigravity_home"; then
-  install_gemini
+  link_agents_md gemini "$antigravity_home/AGENTS.md"
+  link_skills gemini "$antigravity_home/config/skills"
 fi
 
 install_git_hooks

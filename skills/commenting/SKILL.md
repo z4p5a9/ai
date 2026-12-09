@@ -15,9 +15,9 @@ Done when every comment in your change is a module header, a doc block on an exp
 
 ## Voice
 
-<!-- talk-plainly:start -->
+<!-- only: claude, codex -->
 A comment follows the "Talk plainly" section of AGENTS.md.
-<!-- talk-plainly:end -->
+<!-- /only -->
 
 Wrap each comment at the line width the project's formatter uses, or at 100 characters when the project sets none.
 
