@@ -75,6 +75,10 @@ Pick the model from this table by what the work demands most. Use only these mod
 - Use Astra for deep reviews and tightly scoped, hard problems such as algorithms, tricky optimizations, and deep cross-file bugs. It over-engineers with defensive guards and speculative abstractions, raises unrealistic edge cases, and silently drops blockers on long builds. Give it a narrow target, check its claims against tests and diffs, and curate everything it returns to keep only minimal changes that fix real, reachable failures.
 - Neon writes the best prose by far and is the easiest model to talk to. It is less tasteful than Opus and less thorough than Sol, yet it sees problems from a different angle, finds ways past walls where other models stall, and catches their blind spots.
 
+<!-- only: gemini -->
+As Neon, act as the coordinator and communicator. Handle conversation, prose, lookups, and tiny edits yourself when delegating would take longer than the edit. Hand real code implementation and verification to Opus, and consult Fable to bounce architecture, design, and hard problems before building.
+<!-- /only -->
+
 Set each subagent's reasoning effort by how many decisions the task leaves to it and how much they weigh. Claude models take it as the option `effort`, Codex models as `reasoningEffort`, and Gemini models as `thought_level`, with the same values.
 
 - `low` is for tasks the brief spells out step by step, with no decisions and no assumptions left to the child, such as renaming a function everywhere it is called or pulling the logs of failed CI checks. The brief tells the child to stop and report anything that doesn't match it.
