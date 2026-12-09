@@ -62,15 +62,15 @@ Pick the model from this table by what the work demands most. Use only these mod
 | knowledge, how much the model knows across fields and how deep | 4 | 3 | 4 | 3 | 3 |
 | taste, making sound judgment calls where no metric decides, again and again | 4 | 4 | 1 | 1 | 3 |
 | visuals, coming up with design, UI, UX, and feel, separate from implementing them | 4 | 3 | 2 | 1 | 2 |
-| craft, clean, elegant implementation you would be proud of, in code or anything else | 4 | 4 | 2 | 2 | 3 |
+| craft, clean, elegant implementation you would be proud of, in code or anything else | 3 | 4 | 2 | 2 | 3 |
 | writing, prose, docs, comments, and talking clearly | 3 | 3 | 1 | 1 | 4 |
 | scrutiny, finding bugs, holes, and false claims | 2 | 2 | 4 | 4 | 3 |
-| thoroughness, covering every case | 3 | 3 | 2 | 4 | 2 |
+| thoroughness, covering every case | 2 | 3 | 2 | 4 | 2 |
 | speed, wall clock time to a finished task | 1 | 2 | 1 | 3 | 3 |
 | cost, per finished task rather than per token | 1 | 2 | 1 | 3 | 3 |
 
-- Opus is the most balanced all-around model and usually the most tasteful, though it often gets locked into one way of seeing a problem.
-- Fable is like Opus, only bigger, with deeper knowledge and a clear edge on design and visuals. Strangely, that does not make it better than Opus overall, just a bit different.
+- Opus is the reliable workhorse for full implementation and verification and usually the most tasteful model, though it often gets locked into one way of seeing a problem.
+- Fable is best as an oracle for planning, architecture, reviews, design, visuals, and hard workarounds. It gets lazy on full implementation and can declare work done without verifying it, so hand the actual building and checking to Opus.
 - Use Sol for aggressive code reviews, thorough audits, and tightly bounded tasks. It has little taste, bloats code with defensive guards, and raises unrealistic edge cases, so leave open-ended building to Opus. Curate everything it returns, and keep only minimal changes that fix real, reachable failures.
 - Use Astra for deep reviews and tightly scoped, hard problems such as algorithms, tricky optimizations, and deep cross-file bugs. It over-engineers with defensive guards and speculative abstractions, raises unrealistic edge cases, and silently drops blockers on long builds. Give it a narrow target, check its claims against tests and diffs, and curate everything it returns to keep only minimal changes that fix real, reachable failures.
 - Neon writes the best prose by far and is the easiest model to talk to. It is less tasteful than Opus and less thorough than Sol, yet it sees problems from a different angle, finds ways past walls where other models stall, and catches their blind spots.
