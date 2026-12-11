@@ -15,7 +15,16 @@
 # and rewrites rerun it. It skips a harness whose home folder doesn't exist, and the --create flag
 # makes that folder instead. It removes stale repo links, leaves any other file or link as it is,
 # and exits 1 if it had to skip one.
+#
+# A manual run also installs the latest version of each external skill below into the detected
+# harnesses with `npx skills add`. The --no-external flag skips them, and the git hooks pass it.
 set -euo pipefail
+
+# Each entry is "<package> <skill>", as `npx skills add <package> -s <skill>` takes them.
+external_skills=(
+  "anthropics/claude-plugins-official frontend-design"
+  "mattpocock/skills writing-for-agents"
+)
 
 repo=$(cd "$(dirname "$0")" && pwd -P)
 claude_home=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
@@ -25,6 +34,8 @@ generated_dir=$repo/.generated
 marker_pattern='^[[:space:]]*<!--[[:space:]]*/?only([[:space:]:]|-->|$)'
 hook_signature='# Installed by ./install to keep harness links and generated files up to date.'
 create=false
+external=true
+external_agents=()
 status=0
 tmp_generated=''
 
@@ -35,11 +46,13 @@ cleanup() {
 }
 trap cleanup EXIT
 
-case "${1:-}" in
-  "") ;;
-  --create) create=true ;;
-  *) echo "usage: install [--create]" >&2; exit 2 ;;
-esac
+for arg in "$@"; do
+  case "$arg" in
+    --create) create=true ;;
+    --no-external) external=false ;;
+    *) echo "usage: install [--create] [--no-external]" >&2; exit 2 ;;
+  esac
+done
 
 points_into_repo() {
   local path=$1
@@ -270,7 +283,7 @@ install_git_hooks() {
   hook_content=$(cat <<EOF
 #!/usr/bin/env bash
 $hook_signature
-exec "\$(git rev-parse --show-toplevel)/install"
+exec "\$(git rev-parse --show-toplevel)/install" --no-external
 EOF
 )
 
@@ -292,6 +305,21 @@ EOF
   done
 }
 
+install_external_skills() {
+  local entry source skill
+  if ! command -v npx >/dev/null; then
+    echo "skipped external skills, npx isn't installed"
+    return 0
+  fi
+  for entry in "${external_skills[@]}"; do
+    read -r source skill <<< "$entry"
+    if ! DISABLE_TELEMETRY=1 npx -y --fetch-retries=0 skills add "$source" -g -s "$skill" -a "${external_agents[@]}" -y -q </dev/null; then
+      echo "install: couldn't install $skill from $source" >&2
+      status=1
+    fi
+  done
+}
+
 harness_home() {
   local folder=$1
   [ -d "$folder" ] && return 0
@@ -308,18 +336,25 @@ build_generated
 link_skills agents "$HOME/.agents/skills"
 
 if harness_home "$claude_home"; then
+  external_agents+=(claude-code)
   link_agents_md claude "$claude_home/CLAUDE.md"
   link_skills claude "$claude_home/skills"
 fi
 
 if harness_home "$codex_home"; then
+  external_agents+=(codex)
   link_agents_md codex "$codex_home/AGENTS.md"
   link_codex_skill_overrides "$codex_home/skills"
 fi
 
 if harness_home "$antigravity_home"; then
+  external_agents+=(antigravity)
   link_agents_md gemini "$antigravity_home/AGENTS.md"
   link_skills gemini "$antigravity_home/config/skills"
+fi
+
+if $external && [ ${#external_agents[@]} -gt 0 ] && [ ${#external_skills[@]} -gt 0 ]; then
+  install_external_skills
 fi
 
 install_git_hooks
