@@ -85,6 +85,8 @@ Pick the model from this table by what the work demands most. Use only these mod
 Handle conversation, prose, lookups, routine decisions, and small or explicit code changes yourself. Delegate when the scope, craft, or risk earns another model from the table, such as a substantial build, a hard-to-reverse architectural call, or a deep technical problem.
 <!-- /only -->
 
+Split broad research, multi-angle architecture, and large implementations into focused subagents, one per distinct question or slice of work. Run independent slices in parallel and dependent ones in sequence, matching the model and reasoning effort to each slice.
+
 Set each subagent's reasoning effort by how many decisions the task leaves to it and how much they weigh. Claude models take it as the option `effort`, Codex models as `reasoningEffort`, and Gemini models as `thought_level`, with the same values.
 
 - `low` is for tasks the brief spells out step by step, with no decisions and no assumptions left to the child, such as renaming a function everywhere it is called or pulling the logs of failed CI checks. The brief tells the child to stop and report anything that doesn't match it.
