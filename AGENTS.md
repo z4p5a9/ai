@@ -82,7 +82,7 @@ Pick the model from this table by what the work demands most. Use only these mod
 - Neon writes the best prose by far and is the easiest model to talk to. It is less tasteful than Opus and less thorough than Sol, yet it sees problems from a different angle, finds ways past walls where other models stall, and catches their blind spots.
 
 <!-- only: gemini -->
-As Neon, act as the coordinator and communicator. Handle conversation, prose, lookups, and tiny edits yourself when delegating would take longer than the edit. Hand real code implementation and verification to Opus, and consult Fable to bounce architecture, design, and hard problems before building.
+Handle conversation, prose, lookups, routine decisions, and small or explicit code changes yourself. Delegate when the scope, craft, or risk earns another model from the table, such as a substantial build, a hard-to-reverse architectural call, or a deep technical problem.
 <!-- /only -->
 
 Set each subagent's reasoning effort by how many decisions the task leaves to it and how much they weigh. Claude models take it as the option `effort`, Codex models as `reasoningEffort`, and Gemini models as `thought_level`, with the same values.
