@@ -5,7 +5,7 @@ description: Simplify existing code into a smaller, linear design with the same 
 
 # Simplify
 
-A simplification steps back from existing code, sends it to Neon, Fable, and Astra to find structural ways to achieve the same behaviour with less code, sets concrete targets against the current baseline, and applies the approved moves with Opus before checking every target. Leave every file as you found it until I choose which moves to apply.
+Find a simpler structure that preserves observable behaviour. Set concrete targets against the current baseline and check every target after implementation. Leave every file as you found it until I choose which moves to apply.
 
 ## 1. Map and bound
 
@@ -18,15 +18,13 @@ Read the target code and trace how data, state, and ownership flow through it en
 - the observable behaviours the code must preserve
 - the real constraints that bind it and the verification command that proves behaviour holds
 
-Keep the framing neutral. State what the code does and which constraints hold, and leave out why the current shape was chosen so subagents do not anchor on it.
+Form your own proposal for what to simplify and why. Keep it separate from the neutral brief. State what the code does and which constraints hold, and leave out why the current shape was chosen so subagents do not anchor on it.
 
-Start step 2 right away when the target, behaviours, and constraints are clear.
-
-Done when the target comes from my request or context, the baseline footprint is recorded, and the neutral brief holds everything a fresh agent needs without this thread.
+Done when the target comes from my request or context, the baseline footprint is recorded, you have an initial proposal, and the neutral brief holds everything a fresh agent needs without this thread.
 
 ## 2. Fan out
 
-Start three read-only subagents in parallel, one each on Neon, Fable, and Astra. Give every subagent the neutral brief from step 1 and ask it to propose structural rewrites or refactors that preserve every observable behaviour with less code and fewer moving parts across four lenses:
+Start three fresh read-only subagents in parallel, one each on Neon, Fable, and Astra, even when you run on one of those models. Give every subagent the neutral brief from step 1 and ask it to propose structural rewrites or refactors that preserve every observable behaviour with less code and fewer moving parts across four lenses:
 
 - Linear flow and single ownership. Trace how state and control move end to end, collapse fragmented coordinators, callback plumbing, and synced state mirrors into one clear owner and one-way flow, and compute derived state instead of storing copies.
 - Impossible invalid states by design. Replace flag bags, nullable pairs, loose strings, and repeated runtime guards with types, unions, schemas, constructors, or boundaries that express only valid states, and name every guard and branch the new shape deletes.
@@ -39,7 +37,7 @@ Done when Neon, Fable, and Astra have all reported concrete proposals across all
 
 ## 3. Verify and curate
 
-Treat every subagent proposal as a hypothesis. Check every claim about callers, APIs, types, constraints, and behaviour against primary sources in the codebase.
+Compare the three proposals with your own. Check every claim about callers, APIs, types, constraints, and behaviour against primary sources in the codebase.
 
 Drop misreads, proposals that break a real behaviour or constraint, defensive guards or speculative abstractions added by subagents, and refactors that add net code or indirection without a clear structural payoff.
 
@@ -67,7 +65,7 @@ Done when the recommended plan, its targets against the baseline, its model-attr
 
 Run this step only after I approve the plan or a subset of its moves. Adjust the targets to match the approved moves when I pick a subset.
 
-Delegate implementation of the approved moves to Opus with the exact replacement shapes, constraints, and targets. Keep tests aligned with the simplified shape instead of reintroducing test-only hooks into production types.
+Implement the approved moves yourself, following the agreed replacement shapes, constraints and targets. Keep tests aligned with the simplified shape instead of reintroducing test-only hooks into production types.
 
 Review the resulting diff against the approved plan and run the verification command from step 1. Measure the updated code against the step 1 baseline and check every target in a compact table with baseline, target, actual, and hit or missed.
 

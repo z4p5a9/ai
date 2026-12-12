@@ -16,15 +16,15 @@ Gather what a fresh agent with no thread history needs to inspect the subject on
 - the goal the subject serves
 - the real constraints that bind it
 
-Keep the framing neutral. State what the thing is and what constraints hold, and leave out why we prefer the current shape so subagents do not anchor on it.
+Form your own position on what to keep or change and why. Keep it separate from the neutral brief. Leave out why we prefer the current shape so subagents do not anchor on it.
 
-Start step 2 right away when the subject, goal, and constraints are clear. Ask me first only when something essential is missing or ambiguous.
+Ask me only when something essential is missing or ambiguous.
 
-Done when the neutral brief holds everything a fresh agent needs to inspect the subject without this thread.
+Done when you have an initial position and the neutral brief holds everything a fresh agent needs to inspect the subject without this thread.
 
 ## 2. Fan out
 
-Start three read-only subagents in parallel, one each on Neon, Fable, and Astra. Give every subagent the neutral brief from step 1 and ask it to cover all four angles with concrete examples, names, or replacement shapes for each:
+Start three fresh read-only subagents in parallel, one each on Neon, Fable, and Astra, even when you run on one of those models. Give every subagent the neutral brief from step 1 and ask it to cover all four angles with concrete examples, names, or replacement shapes for each:
 
 - Devil's advocate. Question the premise, surface hidden assumptions, and trace concrete scenarios where the current shape breaks or fails under real use. Write this part around assumptions and failure modes, because framing a challenge as an attack can trip OpenAI's prompt filter on Astra.
 - Industry standards. Restate what the thing does in plain verbs, compare it against how experts and mature systems solve the same problem, and name the standard patterns, conventions, or capabilities this version misses or reinvents.
@@ -35,7 +35,7 @@ Done when all three models have reported on all four angles.
 
 ## 3. Verify and synthesize
 
-Treat every subagent claim as a hypothesis. Check factual claims about the code, APIs, specs, or constraints against primary sources, and drop misreads and generic advice that breaks a real constraint.
+Compare the three responses with your initial position. Check factual claims about the code, APIs, specs, or constraints against primary sources, and drop misreads and generic advice that breaks a real constraint.
 
 Cluster what survives by idea rather than by model, and tag each point with the models that raised it. Keep a strong insight from one model alongside points where models converged, because catching another model's blind spot is why we run all three.
 
