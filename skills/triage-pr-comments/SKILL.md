@@ -28,9 +28,9 @@ Done when the intent is written and every collected comment is a source of a fin
 
 ## 2. Investigate
 
-Group findings that one agent should investigate together, because the code and context they need overlap. A finding that shares nothing with the others gets its own agent.
+Investigate findings yourself with the `triage-findings` skill. Group findings when the same check settles them. When several independent investigations warrant parallel work, keep one yourself and give each remaining investigation to a separate subagent.
 
-Send each group to its own subagent, all in parallel. Give each one the PR's intent, its findings with their full threads, and in a later round the output of `history`. Tell it to judge each finding with the `triage-findings` skill. Investigators read and run code, and leave the working tree as they found it. Each returns a verdict for every finding, in the shape `triage-findings` sets.
+Give each subagent the PR's intent, its findings with their full threads, and in a later round the output of `history`. Ask it to judge each finding with `triage-findings` and return the verdict in the shape that skill sets. Everyone reads and runs code and leaves the working tree unchanged.
 
 Done when every finding has a verdict with evidence behind it.
 
