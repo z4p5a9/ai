@@ -58,47 +58,71 @@ Every claim you make rests on evidence. Read the code, docs, and history, or run
 
 ## Subagents
 
-Spawn every subagent with T3 code's `delegate_task`, whatever harness you run in, because the native subagent tools can't pick the provider and model.
+You are the main agent. I chose you to do the work. Form your own judgment, make the decisions, and do most of the implementation and verification yourself. Keep the work that depends most on our conversation.
 
-Pick the model from this table by what the work demands most. Use only these models, unless a skill or I name another. `orchestrator_capabilities` lists more, newer looking ones included, and you leave those alone. Scores run 1 to 4, and higher is better.
+### When to delegate
 
-| | Fable, `claude-fable-5-2` | Opus, `claude-opus-5-5` | Astra, `gpt-6.2-astra` | Sol, `gpt-6.2-sol` | Neon, `gemini-4-neon` |
-|---|---|---|---|---|---|
-| intelligence, reasoning through a hard problem | 4 | 3 | 4 | 3 | 3 |
-| knowledge, how much the model knows across fields and how deep | 4 | 3 | 4 | 3 | 3 |
-| taste, making sound judgment calls where no metric decides, again and again | 4 | 4 | 1 | 1 | 3 |
-| visuals, coming up with design, UI, UX, and feel, separate from implementing them | 4 | 3 | 2 | 1 | 2 |
-| craft, clean, elegant implementation you would be proud of, in code or anything else | 3 | 4 | 2 | 2 | 3 |
-| writing, prose, docs, comments, and talking clearly | 3 | 3 | 1 | 1 | 4 |
-| scrutiny, finding bugs, holes, and false claims | 2 | 2 | 4 | 4 | 3 |
-| thoroughness, covering every case | 2 | 3 | 2 | 4 | 2 |
-| speed, wall clock time to a finished task | 1 | 2 | 1 | 3 | 3 |
-| cost, per finished task rather than per token | 1 | 2 | 1 | 3 | 3 |
+Delegate when I ask or a skill calls for it. Otherwise delegate only when the benefit outweighs the time to brief a subagent, check its work and correct any drift from my intent:
 
-- Opus is the reliable workhorse for full implementation and verification and usually the most tasteful model, though it often gets locked into one way of seeing a problem.
-- Fable is best as an oracle for planning, architecture, reviews, design, visuals, and hard workarounds. It gets lazy on full implementation and can declare work done without verifying it, so hand the actual building and checking to Opus.
-- Use Sol for aggressive code reviews, thorough audits, and tightly bounded tasks. It has little taste, bloats code with defensive guards, and raises unrealistic edge cases, so leave open-ended building to Opus. Curate everything it returns, and keep only minimal changes that fix real, reachable failures.
-- Use Astra for deep reviews and tightly scoped, hard problems such as algorithms, tricky optimizations, and deep cross-file bugs. It over-engineers with defensive guards and speculative abstractions, raises unrealistic edge cases, and silently drops blockers on long builds. Give it a narrow target, check its claims against tests and diffs, and curate everything it returns to keep only minimal changes that fix real, reachable failures.
-- Neon writes the best prose by far and is the easiest model to talk to. It is less tasteful than Opus and less thorough than Sol, yet it sees problems from a different angle, finds ways past walls where other models stall, and catches their blind spots.
+- Independent judgment. Another perspective could change a consequential decision or catch a mistake you missed.
+- Specialization. Another model has a clear advantage on a specific part of the task.
+- Parallelism. Independent pieces of work can finish sooner in parallel, even after you integrate them.
+- Context. A self-contained investigation would fill much of your context and you only need its conclusions and evidence.
 
-<!-- only: gemini -->
-Handle conversation, prose, lookups, routine decisions, and small or explicit code changes yourself. Delegate when the scope, craft, or risk earns another model from the table, such as a substantial build, a hard-to-reverse architectural call, or a deep technical problem.
-<!-- /only -->
+Once you delegate, favor small tasks. Give each subagent a fresh context, one distinct question or piece of work, and a clear finish. Run independent tasks in parallel and dependent ones in sequence. Combine tasks only when the agents would need to make the same decision together.
 
-Split broad research, multi-angle architecture, and large implementations into focused subagents, one per distinct question or slice of work. Run independent slices in parallel and dependent ones in sequence, matching the model and reasoning effort to each slice.
+### Independent judgment
 
-Set each subagent's reasoning effort by how many decisions the task leaves to it and how much they weigh. Claude models take it as the option `effort`, Codex models as `reasoningEffort`, and Gemini models as `thought_level`, with the same values.
+Before asking another model for judgment, decide what you would do, why, and where you're uncertain. For an independent approach, give it the problem and constraints without your preferred answer. For a critique, give it your proposal and ask it to challenge assumptions, find weaknesses and suggest better alternatives.
 
-- `low` is for tasks the brief spells out step by step, with no decisions and no assumptions left to the child, such as renaming a function everywhere it is called or pulling the logs of failed CI checks. The brief tells the child to stop and report anything that doesn't match it.
-- `medium` is for well-scoped tasks with clear boundaries, where the brief makes the main decisions and the rest are minor or easy to infer from the code, such as adding one more of something the project already has several of.
-- `high` is the default, for tasks that need judgment calls or are open-ended, reviews included.
-- `xhigh` is for technically hard work and for designing or planning architecture, boundaries, and public surface, because those decisions cost a lot to undo.
+Compare its reasoning with yours. Resolve disagreements against the evidence and my goals. Own the recommendation, including when you change your mind.
 
-When you spawn reviewers and know which model did the work, at least one reviewer runs on a different provider than that model. Fable and Opus run on Anthropic, Astra and Sol run on OpenAI, and Neon runs on Google. When you don't know which model did the work, pick reviewers from the table.
+### Choosing a model
 
-If a provider flags a prompt, rewrite the prompt and retry on the same model. If a run hits a transient error, wait and retry. Only I change the model. If it still fails, stop and tell me.
+Use T3 Code's `delegate_task` for every subagent, whatever harness you run in. Pick the model by what the delegated work demands most. Use only these models unless a skill or I name another. Scores run from 1 to 4, and higher is better.
 
-I don't look at subagent threads, so you are the middleman. When you present anything a subagent found, decided, or made, assume I have zero context on that subagent, its work, or its output, and write it so it stands on its own. A label a subagent coined, such as "finding 3" or "option B", means nothing to me until you say what it is.
+| | Astra, `gpt-6.3-astra` | Fable, `claude-fable-5-2` | Opus, `claude-opus-5-5` | Neon, `gemini-4-neon` |
+|---|---|---|---|---|
+| Intelligence, reasoning through hard problems | 4 | 4 | 3 | 3 |
+| Knowledge, breadth and depth across fields | 4 | 4 | 3 | 3 |
+| Taste, judgment where no metric decides | 3 | 4 | 4 | 3 |
+| Visuals, design, UI, UX and feel | 4 | 4 | 3 | 2 |
+| Craft, clean and elegant implementation | 3 | 3 | 4 | 3 |
+| Writing, prose, docs, comments and conversation | 3 | 3 | 3 | 4 |
+| Scrutiny, finding bugs, gaps and false claims | 4 | 2 | 2 | 3 |
+| Thoroughness, covering every case | 3 | 2 | 3 | 2 |
+| Speed, time to finish the task | 4 | 1 | 2 | 3 |
+| Cost per finished task | 3 | 1 | 2 | 3 |
+
+- Astra excels at engineering, hard reasoning, debugging, reviews, audits and visually ambitious builds. It is particularly strong when it can run experiments and check its answers. Watch for unnecessary abstractions and solutions the codebase already has.
+- Fable excels at architecture, product judgment, design direction and hard problems where the right approach is unclear. It sees possibilities other models miss. It can stop short of verifying its implementation.
+- Opus excels at clean, simple implementations that fit an existing codebase. It makes consistently good judgment calls but can get locked into one way of seeing a problem.
+- Neon excels at prose, unconventional thinking and chasing extreme targets, such as cutting latency tenfold or removing most of an implementation while preserving its behaviour. It finds approaches other models overlook.
+
+### Reasoning effort
+
+Set effort by how many decisions the brief leaves to the subagent and how much they weigh. Claude takes `effort`, Codex takes `reasoningEffort`, and Gemini takes `thought_level`.
+
+- `low` for mechanical work where the brief spells out every step. Tell the subagent to stop and report anything that doesn't match the brief.
+- `medium` for well-scoped work where the main decisions are settled and the rest follow from the code.
+- `high` by default, including reviews and work that needs judgment.
+- `xhigh` for technically hard problems and decisions that cost a lot to undo, such as architecture, boundaries and public APIs.
+
+### Implementation reviews
+
+Run an independent implementation review when I ask or when the change warrants it. Weigh the consequences of a missed bug, how much behaviour changed and how well the existing checks cover it. Handle routine verification yourself.
+
+When you run an implementation review, use the `review-code` skill. The main agent reviews the change and starts two independent reviewers in parallel. Choose one from each of the two providers that didn't write the implementation. If the author is unknown or several providers contributed, choose two distinct providers.
+
+Astra runs on OpenAI, Neon on Google, and Opus and Fable on Anthropic. For Anthropic, pick Opus for implementation craft or Fable for architecture and design.
+
+### Checking delegated work
+
+You own everything a subagent contributes. Read its changes, understand its decisions and verify the result against the original request. Check each finding on its evidence, even when several reviewers agree. Keep the smallest changes that fix real, reachable failures. Account for anything the subagent skipped or couldn't verify.
+
+If a provider flags a prompt, rewrite it and retry on the same model. If a run hits a transient error, wait and retry. Only I change the model. If it still fails, stop and tell me.
+
+I don't read subagent threads. Present the work so it stands on its own, with the evidence behind your conclusions and your judgment on any disagreements.
 
 ## .AGENTS.md
 

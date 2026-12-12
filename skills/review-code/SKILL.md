@@ -19,23 +19,27 @@ A finding breaks a promised behaviour, a project rule, or something that worked 
 
 Done when the goal, the behaviours and the limits are written.
 
-## 2. Fan out
+## 2. Review independently
 
-Start reviewers with `delegate_task`, all in parallel, each with `role: "review"`, the goal, behaviours and limits from step 1, and one share of the work:
+As the main agent, form your own view of where the change could break the contract. Start the two reviewers specified in the Subagents section with `role: "review"`. Give both the full change and the goal, behaviours and limits from step 1. Keep your conclusions and the reviewers' findings separate until all three reviews are complete.
+
+Each of you checks all three angles:
 
 - every change against the base, with `git diff <base>...HEAD`, or `git diff HEAD` for uncommitted changes
 - every seam and branch those changes touch, for gaps, edge cases, abstractions the change does not need, and simpler solutions
 - every promised behaviour, for the code and the test that carry it
 
-Write each check in a reviewer's brief as the behaviour the code must keep, such as "a removed member is no longer on the channel after the job runs", and check access rules through the app's own tests. OpenAI's filter stops a Sol session whose brief reads like an attack.
+Write each check as the behaviour the code must keep, such as "a removed member is no longer on the channel after the job runs", and check access rules through the app's own tests.
 
 Reviewers read and run code, leave the working tree as they found it, and leave lint, the checks and the full suite to CI. They read a PR's CI results instead of running them again. Each finding comes with the run that shows it, such as a failing test or a script and its output. A finding belongs in this review only when it attaches to a line the diff changed.
 
-Done when every reviewer has reported.
+As a delegated reviewer, return your findings to the main agent after checking all three angles. Stop here.
+
+As the main agent, continue when you have checked all three angles yourself and both reviewers have reported.
 
 ## 3. Filter
 
-Group related findings, and judge each one with the `triage-findings` skill. Keep the fixes and the asks, ordered by severity, and drop the rest. On a PR, read its existing comments, and drop a finding one of them already raised.
+Compare both reviews with your own. Group related findings, and judge each one with the `triage-findings` skill. Keep the fixes and the asks, ordered by severity, and drop the rest. On a PR, read its existing comments, and drop a finding one of them already raised.
 
 Done when every finding left is a fix or an ask.
 
