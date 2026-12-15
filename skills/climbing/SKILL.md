@@ -17,7 +17,7 @@ State these back to the user:
 - The principles, if any. A principle is a rule from the user that the work follows and judges score against, such as "no `Type` suffix on names".
 - The measures. A measure is a command that prints a number, or a quality judges score from 1 to 10 in steps of 0.1. Each judged measure gets one line for each of 1, 4, 7 and 10.
 - The bar, in the user's terms, such as "a panel mean of 9 on every measure" or "p50 under 5ms".
-- The panel. The default is Opus, Astra and Muse Wonderful at high reasoning. Use the model IDs in the Subagents table for Opus and Astra. Resolve Muse Wonderful with `orchestrator_capabilities`. Muse is slow and expensive, so it judges every third round starting at round 0, and any round where the bar holds without it.
+- The panel. The default is Opus, Astra and Neon at high reasoning. Use the model IDs in the Subagents table.
 - The budget. The default is rounds 0 to 9.
 
 Done when the user approves. After that, only the user changes any of these. A ruling the user makes during the climb becomes a principle.
@@ -37,17 +37,17 @@ Judges are noisy, so one score moving means nothing on its own. Read the scores 
 Show the round as one table, with the panel order on the line above it:
 
 ```md
-Judges in order: Opus, Astra, Muse.
+Judges in order: Opus, Astra, Neon.
 
 | Measure | R0 | R1 | R2 |
 |---|---|---|---|
-| Idiom | `6.5 4.0 5.2` | `7.8 8.1` | **`9.1 9.4 9.0`** |
+| Idiom | `6.5 4.0 5.2` | `7.8 8.1 7.4` | **`9.1 9.4 9.0`** |
 | Words per name | `2.97` | `1.26` | `1.20` |
 ```
 
 - One row per judged measure in setup order, then one per command measure.
 - One column per round.
-- A judged cell is inline code holding each judge's score in panel order, with `-` for `no score`. Leave out any judge that sat the round out. Bold the cell when it meets the bar.
+- A judged cell is inline code holding each judge's score in panel order, with `-` for `no score`. Bold the cell when it meets the bar.
 
 Done when every judge has answered and the table is shown.
 
