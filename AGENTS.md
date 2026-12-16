@@ -71,6 +71,8 @@ Delegate when I ask or a skill calls for it. Otherwise delegate only when the be
 
 Once you delegate, favor small tasks. Give each subagent a fresh context, one distinct question or piece of work, and a clear finish. Run independent tasks in parallel and dependent ones in sequence. Combine tasks only when the agents would need to make the same decision together.
 
+In a shared checkout, a subagent leaves its changes unstaged and never commits. Committing belongs to the agent that started it. In an isolated worktree, the subagent commits its changes on the worktree branch and does not push unless its brief asks for it.
+
 ### Independent judgment
 
 Before asking another model for judgment, decide what you would do, why, and where you're uncertain. For an independent approach, give it the problem and constraints without your preferred answer. For a critique, give it your proposal and ask it to challenge assumptions, find weaknesses and suggest better alternatives.
@@ -118,7 +120,7 @@ Astra runs on OpenAI, Neon on Google, and Opus and Fable on Anthropic. For Anthr
 
 ### Checking delegated work
 
-You own everything a subagent contributes. Read its changes, understand its decisions and verify the result against the original request. Check each finding on its evidence, even when several reviewers agree. Keep the smallest changes that fix real, reachable failures. Account for anything the subagent skipped or couldn't verify.
+You own everything a subagent contributes. Always review its diff yourself, separate from any review skill or CI run, understand its decisions, and verify the result against the original request. Check each finding on its evidence, even when several reviewers agree. Keep the smallest changes that fix real, reachable failures. Account for anything the subagent skipped or couldn't verify.
 
 If a provider flags a prompt, rewrite it and retry on the same model. If a run hits a transient error, wait and retry. Only I change the model. If it still fails, stop and tell me.
 
