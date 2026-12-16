@@ -50,13 +50,14 @@ The subject completes "If applied, this commit will ..." and names the single ef
 
 ### Body
 
-Write a body for every non-trivial commit. Record only what the diff cannot show. Future agents read the message right above the diff in `git show`, so omit file lists, changed-from-X-to-Y recaps, and implementation walkthroughs. Every sentence in the body must state a reason, constraint, decision, or scope bound that reading the diff alone would miss.
+Write a body for every non-trivial commit. Record only what the diff cannot show. Future agents read the message right above the diff in `git show`, so omit file lists, changed-from-X-to-Y recaps, and implementation walkthroughs. Every sentence in the body must state a reason, constraint, decision, measurement, or scope bound that reading the diff alone would miss.
 
 Include whichever of these apply:
 
 - The problem or trigger. State the bug symptom, error string, failure path, or requirement that made the change necessary.
 - Constraints and invariants. Name external quirks, ordering rules, compatibility bounds, concurrency assumptions, or contracts that future edits must preserve so another agent does not break them while refactoring.
 - Rejected alternatives. Name any simpler or obvious approach considered or tried and why it fails, so future agents do not re-implement it.
+- Measurements. Include relevant benchmark or profile numbers already collected during the work, such as latency, throughput, or allocation changes. Never run new benchmarks at commit time just to pad the message.
 - Scope and pointers. Note deliberate non-goals, operating assumptions, affected callers outside the diff, and related issue, PR, or ADR numbers.
 
 Name the exact error strings, flags, endpoints, symbols, and subsystem terms tied to those facts so `git log --grep` finds the commit. Write short plain paragraphs or compact bullets. Omit the body only for trivial self-evident commits, such as a typo fix or mechanical rename, where the subject and diff leave nothing unstated.
