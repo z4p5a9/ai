@@ -13,29 +13,31 @@ Read the PR description, its linked issues, its design when one exists, and the 
 
 - the goal of the change, in two sentences
 - every behaviour the description or the design promises
+- every performance claim it makes, such as speedups, lower allocations, or fewer queries
 - every limit they accept
 
-A finding breaks a promised behaviour, a project rule, or something that worked before the change. Project rules sit in the `AGENTS.md` and `CLAUDE.md` files on the path to the changed code, and other files may hold them too. Output that is worse than ideal but inside an accepted limit is a note, and a note blocks nothing.
+A finding breaks a promised behaviour, a performance claim, a project rule, or something that worked before the change. Project rules sit in the `AGENTS.md` and `CLAUDE.md` files on the path to the changed code, and other files may hold them too. Output that is worse than ideal but inside an accepted limit is a note, and a note blocks nothing.
 
-Done when the goal, the behaviours and the limits are written.
+Done when the goal, the behaviours, any performance claims, and the limits are written.
 
 ## 2. Review independently
 
-As the main agent, form your own view of where the change could break the contract. Start the two reviewers specified in the Subagents section with `role: "review"`. Give both the full change and the goal, behaviours and limits from step 1. Keep your conclusions and the reviewers' findings separate until all three reviews are complete.
+As the main agent, form your own view of where the change could break the contract. Start the two reviewers specified in the Subagents section with `role: "review"`. Give both the full change and the goal, behaviours, performance claims, and limits from step 1. Keep your conclusions and the reviewers' findings separate until all three reviews are complete.
 
-Each of you checks all three angles:
+Each of you checks these angles:
 
 - every change against the base, with `git diff <base>...HEAD`, or `git diff HEAD` for uncommitted changes
 - every seam and branch those changes touch, for gaps, edge cases, abstractions the change does not need, and simpler solutions
 - every promised behaviour, for the code and the test that carry it
+- every performance claim, by checking the code and inspecting or running a measurement instead of taking the description at face value
 
 Write each check as the behaviour the code must keep, such as "a removed member is no longer on the channel after the job runs", and check access rules through the app's own tests.
 
 Reviewers read and run code, leave the working tree as they found it, and leave lint, the checks and the full suite to CI. They read a PR's CI results instead of running them again. Each finding comes with the run that shows it, such as a failing test or a script and its output. A finding belongs in this review only when it attaches to a line the diff changed.
 
-As a delegated reviewer, return your findings to the main agent after checking all three angles. Stop here.
+As a delegated reviewer, return your findings to the main agent after checking these angles. Stop here.
 
-As the main agent, continue when you have checked all three angles yourself and both reviewers have reported.
+As the main agent, continue when you have checked these angles yourself and both reviewers have reported.
 
 ## 3. Filter
 
