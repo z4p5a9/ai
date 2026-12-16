@@ -17,7 +17,7 @@ Done when you can name the goal and say whether the task as stated reaches it.
 
 ## The source
 
-How does it work today, and why does the problem exist? Work from primary sources, the code, the logs, the error codes, the history, the docs, and the program running. A summary, the user's included, is a lead to check. Cleverness is what gets written when the problem is half understood.
+How does it work today, and why does the problem exist? Work from primary sources, the code, the logs, the error codes, the history, the docs, and the program running. A summary, the user's included, is a lead to check. On a bug report or issue, separate the reported symptom from the reporter's diagnosis and reproduce the failure from first principles before trusting their root cause or proposed fix. Cleverness is what gets written when the problem is half understood.
 
 Done when every claim about the current behaviour traces to something you read or ran.
 
