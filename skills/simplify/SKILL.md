@@ -24,16 +24,20 @@ Done when the target comes from my request or context, the baseline footprint is
 
 ## 2. Fan out
 
-Start three fresh read-only subagents in parallel, one each on Neon, Fable, and Astra, even when you run on one of those models. Give every subagent the neutral brief from step 1 and ask it to propose structural rewrites or refactors that preserve every observable behaviour with less code and fewer moving parts across four lenses:
+Start three fresh read-only subagents in parallel, one each on Neon, Fable, and Astra, even when you run on one of those models. Skip this step and run one pass yourself across these lenses only when I explicitly ask for a quick pass. Give every subagent the neutral brief from step 1 and ask it to propose structural rewrites or refactors that preserve every observable behaviour with less code and fewer moving parts across these lenses:
 
-- Linear flow and single ownership. Trace how state and control move end to end, collapse fragmented coordinators, callback plumbing, and synced state mirrors into one clear owner and one-way flow, and compute derived state instead of storing copies.
-- Impossible invalid states by design. Replace flag bags, nullable pairs, loose strings, and repeated runtime guards with types, unions, schemas, constructors, or boundaries that express only valid states, and name every guard and branch the new shape deletes.
-- Veteran idioms and platform primitives. Restate what the code does in plain verbs, compare it against how an experienced practitioner solves the same problem in this stack, and replace bespoke machinery or custom wrappers with standard primitives and patterns.
-- Clean boundaries and zero test pollution. Place protocols and responsibilities on the side of each module or package boundary that owns them, remove pass-through layers and speculative abstractions, and strip production hooks or injections that exist only for tests.
+- Linear flow. Trace how state and control move end to end. Collapse fragmented coordinators, callback plumbing, and synced state mirrors into one clear owner and one-way flow, and compute derived state instead of storing copies.
+- Impossible invalid states. Replace flag bags, nullable pairs, loose strings, and repeated runtime guards with types, unions, schemas, constructors, or boundaries that express only valid states. Name every guard and branch the new shape deletes.
+- No overdefensive guards. Drop validations that an earlier layer already asserts or where downstream code already fails cleanly.
+- Standard idioms. Restate what the code does in plain verbs, compare it against how an experienced practitioner solves the same problem in this stack, and replace bespoke machinery or custom wrappers with standard primitives and patterns.
+- Clean boundaries. Place protocols and responsibilities on the side of each module or package boundary that owns them.
+- No unnecessary abstractions. Remove pass-through layers, speculative abstractions, overly generalized functions, and small single-use helpers.
+- Zero test pollution. Strip hooks, seams, and injections from production code that exist only for tests.
+- Lean tests. Cut tests that duplicate coverage or add too little value for their weight.
 
-Ask each subagent to spell out the concrete replacement shape for every proposal, confirm how it preserves observable behaviour, and state what disappears in files, moving parts, guards, or lines.
+Ask each subagent to spell out the concrete replacement shape for every proposal, confirm how it preserves observable behaviour, and state what disappears in files, moving parts, guards, or lines. Tell it that finding nothing worth simplifying is a valid result, and to say so rather than invent churn.
 
-Done when Neon, Fable, and Astra have all reported concrete proposals across all four lenses.
+Done when Neon, Fable, and Astra have all reported across these lenses, with concrete proposals or an explicit finding that none are worth making.
 
 ## 3. Verify and curate
 
@@ -44,6 +48,8 @@ Drop misreads, proposals that break a real behaviour or constraint, defensive gu
 Cluster surviving moves by idea rather than by model, and tag each move with the models that raised it. Keep a sharp insight from one model alongside moves where models converged. Fold related moves that point at the same root change into one coherent slice, and order the slices from highest-leverage structural change down to local cleanup.
 
 Set measurable targets for the plan against the step 1 baseline, such as net reduction in lines, files, or moving parts, the exact guards, flags, or wrappers to eliminate, the intended boundary direction, and the verification command staying green.
+
+When no move survives verification, stop with an empty list instead of padding one.
 
 Done when every kept move is verified against the codebase, every dropped move has a reason, surviving moves are ordered into coherent slices, and measurable targets are set against the baseline.
 
@@ -56,6 +62,8 @@ Write the synthesis so every point stands on its own without context from the su
 - Show the baseline beside the concrete targets to check after execution.
 - Name any open trade-offs framed as concrete calls for me.
 - Note any recurring subagent proposal you dropped after verification so I know it was checked.
+
+When nothing survived step 3, say that no simplification is worth making, note any recurring subagent proposal you dropped, and stop.
 
 Stop here and wait for my decision before changing anything.
 
