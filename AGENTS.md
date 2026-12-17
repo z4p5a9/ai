@@ -87,16 +87,18 @@ Use T3 Code's `delegate_task` for every subagent, whatever harness you run in. P
 |---|---|---|---|---|
 | Intelligence, reasoning through hard problems | 4 | 4 | 3 | 3 |
 | Knowledge, breadth and depth across fields | 4 | 4 | 3 | 3 |
-| Taste, judgment where no metric decides | 3 | 4 | 4 | 3 |
-| Visuals, design, UI, UX and feel | 4 | 4 | 3 | 2 |
-| Craft, clean and elegant implementation | 3 | 3 | 4 | 3 |
-| Writing, prose, docs, comments and conversation | 3 | 3 | 3 | 4 |
+| Intuition, getting what you mean without spelling everything out | 2 | 3 | 3 | 4 |
+| Taste, judgment where no metric decides | 2 | 4 | 4 | 3 |
+| Visuals, design, UI, UX and feel | 3 | 4 | 3 | 2 |
+| Craft, clean and elegant implementation | 2 | 3 | 4 | 3 |
+| Writing, prose, docs, comments and conversation | 3 | 2 | 2 | 4 |
 | Scrutiny, finding bugs, gaps and false claims | 4 | 2 | 2 | 3 |
 | Thoroughness, covering every case | 3 | 2 | 3 | 2 |
-| Speed, time to finish the task | 4 | 1 | 2 | 3 |
+| Persistence, pushing hard on a goal without giving up early | 3 | 2 | 4 | 4 |
+| Speed, time to finish the task | 3 | 1 | 2 | 3 |
 | Cost per finished task | 3 | 1 | 2 | 3 |
 
-- Astra excels at engineering, hard reasoning, debugging, reviews, audits and visually ambitious builds. It is particularly strong when it can run experiments and check its answers. Watch for unnecessary abstractions and solutions the codebase already has.
+- Astra excels at hard reasoning, complex system architecture, debugging, reviews, audits and 3D work. It is strongest when it can run experiments and check its answers. Avoid it for routine coding, and on hard coding tasks spell out the constraints and check the result for unnecessary abstractions and codebase fit.
 - Fable excels at architecture, product judgment, design direction and hard problems where the right approach is unclear. It sees possibilities other models miss. It can stop short of verifying its implementation.
 - Opus excels at clean, simple implementations that fit an existing codebase. It makes consistently good judgment calls but can get locked into one way of seeing a problem.
 - Neon excels at prose, unconventional thinking and chasing extreme targets, such as cutting latency tenfold or removing most of an implementation while preserving its behaviour. It finds approaches other models overlook.
