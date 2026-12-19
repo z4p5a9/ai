@@ -6,15 +6,16 @@
 # per target into .generated/<target>/ with marker lines stripped and non-matching blocks removed,
 # while unmarked files and skills link straight into the repo.
 #
-# Shared skills go into ~/.agents/skills using the agents target. Claude Code and Antigravity
-# ignore that folder, so their skills link into ${CLAUDE_CONFIG_DIR:-~/.claude}/skills and
-# ~/.gemini/config/skills. Codex reads ~/.agents/skills too, so ~/.codex/skills only receives
-# links for skills whose codex render differs from the agents render. AGENTS.md links into
-# ${CLAUDE_CONFIG_DIR:-~/.claude}/CLAUDE.md, ${CODEX_HOME:-~/.codex}/AGENTS.md, and
-# ~/.gemini/AGENTS.md. The script also installs local git hooks so commits, merges, checkouts,
-# and rewrites rerun it. It skips a harness whose home folder doesn't exist, and the --create flag
-# makes that folder instead. It removes stale repo links, leaves any other file or link as it is,
-# and exits 1 if it had to skip one.
+# Shared skills go into ~/.agents/skills using the agents target. Claude Code ignores that folder,
+# so its skills link into ${CLAUDE_CONFIG_DIR:-~/.claude}/skills. Antigravity in T3 Code ignores
+# ~/.agents/skills and blocks symlinks inside ~/.gemini/config/skills that resolve outside it, so
+# its skills are copied into ~/.gemini/config/skills instead of linked. Codex reads ~/.agents/skills
+# too, so ~/.codex/skills only receives links for skills whose codex render differs from the agents
+# render. AGENTS.md links into ${CLAUDE_CONFIG_DIR:-~/.claude}/CLAUDE.md,
+# ${CODEX_HOME:-~/.codex}/AGENTS.md, and ~/.gemini/AGENTS.md. The script also installs local git
+# hooks so commits, merges, checkouts, and rewrites rerun it. It skips a harness whose home folder
+# doesn't exist, and the --create flag makes that folder instead. It removes stale repo links and
+# managed copies, leaves any other file or link as it is, and exits 1 if it had to skip one.
 #
 # A manual run also installs the latest version of each external skill below into the detected
 # harnesses with `npx skills add`. The --no-external flag skips them, and the git hooks pass it.
@@ -33,15 +34,21 @@ antigravity_home=$HOME/.gemini
 generated_dir=$repo/.generated
 marker_pattern='^[[:space:]]*<!--[[:space:]]*/?only([[:space:]:]|-->|$)'
 hook_signature='# Installed by ./install to keep harness links and generated files up to date.'
+copy_marker=.ai-repo-source
 create=false
 external=true
 external_agents=()
+external_copy_agents=()
 status=0
 tmp_generated=''
+tmp_copy=''
 
 cleanup() {
   if [ -n "$tmp_generated" ] && [ -d "$tmp_generated" ]; then
     rm -rf "$tmp_generated"
+  fi
+  if [ -n "$tmp_copy" ] && [ -d "$tmp_copy" ]; then
+    rm -rf "$tmp_copy"
   fi
 }
 trap cleanup EXIT
@@ -57,6 +64,33 @@ done
 points_into_repo() {
   local path=$1
   [ -L "$path" ] && [[ "$(readlink "$path")" == "$repo"/* ]]
+}
+
+is_managed_copy() {
+  local path=$1
+  [ ! -L "$path" ] && [ -d "$path" ] && [ -f "$path/$copy_marker" ] && [ "$(cat "$path/$copy_marker")" = "$repo" ]
+}
+
+copy_skill() {
+  local source=$1 destination=$2
+  if is_managed_copy "$destination" && diff -rq -x "$copy_marker" "$source" "$destination" >/dev/null; then
+    return 0
+  fi
+  if [ -e "$destination" ] || [ -L "$destination" ]; then
+    if ! points_into_repo "$destination" && ! is_managed_copy "$destination"; then
+      echo "install: $destination exists and wasn't installed by this repo, left as it is" >&2
+      status=1
+      return 0
+    fi
+  fi
+  tmp_copy=$(mktemp -d "$(dirname "$destination")/.install.XXXXXX")
+  chmod 0755 "$tmp_copy"
+  cp -R "$source/." "$tmp_copy"
+  printf '%s\n' "$repo" > "$tmp_copy/$copy_marker"
+  rm -rf "$destination"
+  mv "$tmp_copy" "$destination"
+  tmp_copy=''
+  echo "copied $destination"
 }
 
 link() {
@@ -259,6 +293,28 @@ link_skills() {
   remove_stale_links "$folder"
 }
 
+copy_skills() {
+  local target=$1 folder=$2
+  local dir name destination
+  mkdir -p "$folder"
+  for dir in "$repo"/skills/*/; do
+    name=$(basename "$dir")
+    if [ -d "$generated_dir/$target/skills/$name" ]; then
+      copy_skill "$generated_dir/$target/skills/$name" "$folder/$name"
+    else
+      copy_skill "${dir%/}" "$folder/$name"
+    fi
+  done
+  for destination in "$folder"/*; do
+    [ -e "$destination" ] || [ -L "$destination" ] || continue
+    name=$(basename "$destination")
+    if (points_into_repo "$destination" || is_managed_copy "$destination") && [ ! -d "$repo/skills/$name" ]; then
+      rm -rf "$destination"
+      echo "removed $destination"
+    fi
+  done
+}
+
 link_codex_skill_overrides() {
   local folder=$1
   local dir name
@@ -313,9 +369,17 @@ install_external_skills() {
   fi
   for entry in "${external_skills[@]}"; do
     read -r source skill <<< "$entry"
-    if ! DISABLE_TELEMETRY=1 npx -y --fetch-retries=0 skills add "$source" -g -s "$skill" -a "${external_agents[@]}" -y -q </dev/null; then
-      echo "install: couldn't install $skill from $source" >&2
-      status=1
+    if [ ${#external_agents[@]} -gt 0 ]; then
+      if ! DISABLE_TELEMETRY=1 npx -y --fetch-retries=0 skills add "$source" -g -s "$skill" -a "${external_agents[@]}" -y -q </dev/null; then
+        echo "install: couldn't install $skill from $source" >&2
+        status=1
+      fi
+    fi
+    if [ ${#external_copy_agents[@]} -gt 0 ]; then
+      if ! DISABLE_TELEMETRY=1 npx -y --fetch-retries=0 skills add "$source" -g -s "$skill" -a "${external_copy_agents[@]}" --copy -y -q </dev/null; then
+        echo "install: couldn't install $skill from $source" >&2
+        status=1
+      fi
     fi
   done
 }
@@ -348,12 +412,12 @@ if harness_home "$codex_home"; then
 fi
 
 if harness_home "$antigravity_home"; then
-  external_agents+=(antigravity)
+  external_copy_agents+=(antigravity)
   link_agents_md gemini "$antigravity_home/AGENTS.md"
-  link_skills gemini "$antigravity_home/config/skills"
+  copy_skills gemini "$antigravity_home/config/skills"
 fi
 
-if $external && [ ${#external_agents[@]} -gt 0 ] && [ ${#external_skills[@]} -gt 0 ]; then
+if $external && [ $((${#external_agents[@]} + ${#external_copy_agents[@]})) -gt 0 ] && [ ${#external_skills[@]} -gt 0 ]; then
   install_external_skills
 fi
 
