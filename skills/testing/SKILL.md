@@ -118,6 +118,10 @@ describe "parseAmount"
     expect parseAmount(input) == expected
 ```
 
+### Follow the production API
+
+Tests adapt to the production design and work through the real public surface, never the reverse. Keep production code free of configuration options, parameters, variables, methods, or exports that exist only for tests. When something is hard to test through the real API, fix the design or test at the natural boundary rather than adding a test-only seam.
+
 ### Real over fake
 
 Use the real implementation and real infrastructure. Anything that can run inside the test environment is cheap enough. Databases, caches, and brokers all start in a container next to the suite. Set up real data in them and run the real code path.
