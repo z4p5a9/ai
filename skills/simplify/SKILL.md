@@ -26,7 +26,7 @@ Done when the target comes from my request or context, the baseline footprint is
 
 Start three fresh read-only subagents in parallel, one each on Neon, Fable, and Astra, even when you run on one of those models. Skip this step and run one pass yourself across these lenses only when I explicitly ask for a quick pass. Give every subagent the neutral brief from step 1 and ask it to propose structural rewrites or refactors that preserve every observable behaviour with less code and fewer moving parts across these lenses:
 
-- Minimal concepts and names. Collapse near-duplicate variants, intermediate wrappers, `*Base` fragments, pass-through layers, and single-use types or helpers into the fewest concrete concepts and smallest public surface. Every named thing should be specific and earn its cognitive load.
+- Minimal concepts and composable surface. Collapse near-duplicate variants, intermediate wrappers, `*Base` fragments, pass-through layers, and single-use types or helpers into the fewest concrete concepts, so every named thing is specific and earns its cognitive load. Keep each file, module, or package's public surface narrow and obvious while exposing the orthogonal primitives callers need to compose cleanly rather than sealing everything behind a rigid facade. Reduce code by removing concepts, branches, and moving parts, preferring a few direct inline lines over extracting a helper, variable, or shared fragment just to deduplicate code.
 - Direct, linear flow. Prefer direct calls, returned values, and natural composition over passed-in callbacks, closure factories, and fragmented coordinators. Keep one clear owner, one-way flow, and computed derived state, reserving callbacks for genuine boundaries such as declarative handlers or standard language primitives.
 - Imperative shell, pure core. Push parsing, validation, side effects, I/O, and dependency wiring to the ingress and egress edges, and place responsibilities on the side of each module boundary that owns them.
 - Trust boundaries and valid-by-design data. Defend and parse untrusted input once at the edge into types, unions, schemas, or constructors that make invalid states unrepresentable. Inside that boundary, trust owned data and delete paranoid guards and impossible-case branches, naming every guard removed.
@@ -41,11 +41,11 @@ Done when Neon, Fable, and Astra have all reported across these lenses, with con
 
 Compare the three proposals with your own. Check every claim about callers, APIs, types, constraints, and behaviour against primary sources in the codebase.
 
-Drop misreads, proposals that break a real behaviour or constraint, defensive guards or speculative abstractions added by subagents, and refactors that add net code or indirection without a clear structural payoff.
+Drop misreads, proposals that break a real behaviour or constraint, defensive guards or speculative abstractions added by subagents, deduplication-only extractions that trade direct inline lines for extra helpers, variables, or indirection, and refactors that add net code or indirection without a clear structural payoff.
 
 Cluster surviving moves by idea rather than by model, and tag each move with the models that raised it. Keep a sharp insight from one model alongside moves where models converged. Fold related moves that point at the same root change into one coherent slice, and order the slices from highest-leverage structural change down to local cleanup.
 
-Set measurable targets for the plan against the step 1 baseline, such as net reduction in lines, files, exports, named types, or moving parts, the exact guards, flags, or wrappers to eliminate, the intended boundary direction, and the verification command staying green.
+Set measurable targets for the plan against the step 1 baseline, such as net reduction in concepts, exports, named types, moving parts, files, or lines, the exact guards, flags, or wrappers to eliminate, the intended boundary direction, and the verification command staying green.
 
 When no move survives verification, stop with an empty list instead of padding one.
 
