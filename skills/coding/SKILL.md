@@ -23,13 +23,18 @@ Done when every claim about the current behaviour traces to something you read o
 
 ## Prior art
 
-Who already solves this? Restate the task as what it does, in verbs, and find the fields, libraries, papers, and platform primitives that already do that. Use their methods, not their vocabulary. A settings page is "let people change behaviour they rarely touch and find it again later", which interface designers already solve.
+Who already solves this? Restate the task as what it does, in verbs, and find the fields, libraries, papers, and platform primitives that already do that. When borrowing from another field, take its methods rather than copying foreign jargon, such as seeing a settings page as letting people change rare behaviour and find it again later. Within the problem's own field and stack, use industry-standard terms and naming rather than inventing bespoke or vague names.
 
 Then ask what a top practitioner would add that nobody asked for. Asked to add retries to an API client, they raise idempotency keys, which errors are safe to retry, backoff with jitter, and a retry budget, and they start from the provider's error codes and real failure logs. Propose the idea that sounds insane when it benefits the work.
 
 ## The obvious solution
 
-What is the simplest thing that does the whole job? The obvious solution is the one a reader who understands the problem would have written themselves. Simple means the fewest moving parts for the same result. The result itself stays production grade, as complete, as fast, and as hard to break as the job demands. A tutorial version that skips the error handling, concurrency, or scale the job needs solves a smaller problem, and that is a cut in scope, made only on the line below.
+What is the simplest thing that does the whole job? The obvious solution is the one a reader who understands the problem would have written themselves. Simple means the fewest concepts, named types, and moving parts for the same result. The result itself stays production grade, as complete, as fast, and as hard to break as the job demands. A tutorial version that skips the error handling, concurrency, or scale the job needs solves a smaller problem, and that is a cut in scope, made only on the line below.
+
+- Name as little as possible. Every named thing should be specific and well defined. Several slight variations of the same concept or single-use wrapper types are a smell to collapse into one shape.
+- Compose directly. Prefer direct calls and returned values over passing callbacks or closures, which add indirection and blur ownership. Reserve callbacks for genuine boundaries such as declarative handlers or standard language primitives.
+- Work at the edges. Push validation, parsing, side effects, I/O, and wiring to the ingress and egress edges, keeping the core direct and pure.
+- Design for production callers. Keep design, config, parameters, and public surface free of anything added for testing, and let tests adapt to what exists.
 
 The biggest simplicity win is refusing to solve problems we don't have. When a more obvious way exists, push for it, against the user's plan too.
 
@@ -64,7 +69,7 @@ Who does a failure land on? Code is trusted when its failure lands on whoever ca
 
 - Trusted code leans on the guards that come free. For a hook in a TypeScript library, a `readonly` argument type is enough, and a developer who casts around it owns what follows.
 - An untrusted boundary accepts the inputs the happy path needs and rejects everything else with a loud error. One allowlist covers every bad input. Untrusted code runs where its failure stays inside its own limits, such as a sandbox with time and memory caps.
-- Parse, don't validate. Decode data that crosses I/O once where it enters, then trust it everywhere inside. A config file the user wrote gets a clear parse error, not a sandbox.
+- Parse, don't validate. Decode untrusted data once at the ingress edge into data structures that make invalid states unrepresentable, then trust owned data everywhere inside without paranoid re-checks. A config file the user wrote gets a clear parse error, not a sandbox.
 - Guard once, at the boundary. A check repeated in an inner layer guards nothing.
 - A value the types guarantee gets no runtime check.
 
