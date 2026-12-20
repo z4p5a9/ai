@@ -14,28 +14,26 @@ Identify the exact code to simplify from my request or the current conversation 
 Read the target code and trace how data, state, and ownership flow through it end to end. Gather what a fresh agent with no thread history needs to inspect the code on its own:
 
 - the exact paths, symbols, or diff in scope, together with the callers and boundaries they touch
-- the baseline footprint, meaning file count, line count, and the moving parts currently carrying the flow
+- the baseline footprint, meaning file count, line count, exported surface and named types, and the moving parts currently carrying the flow
 - the observable behaviours the code must preserve
-- the real constraints that bind it and the verification command that proves behaviour holds
+- the real constraints that bind it, separating fixed external contracts from owned internal APIs, schemas, wire shapes, and names that can change, plus the verification command that proves behaviour holds
 
 Form your own proposal for what to simplify and why. Keep it separate from the neutral brief. State what the code does and which constraints hold, and leave out why the current shape was chosen so subagents do not anchor on it.
 
-Done when the target comes from my request or context, the baseline footprint is recorded, you have an initial proposal, and the neutral brief holds everything a fresh agent needs without this thread.
+Done when the target comes from my request or context, the baseline footprint is recorded, fixed contracts are separated from owned changeable surfaces, you have an initial proposal, and the neutral brief holds everything a fresh agent needs without this thread.
 
 ## 2. Fan out
 
 Start three fresh read-only subagents in parallel, one each on Neon, Fable, and Astra, even when you run on one of those models. Skip this step and run one pass yourself across these lenses only when I explicitly ask for a quick pass. Give every subagent the neutral brief from step 1 and ask it to propose structural rewrites or refactors that preserve every observable behaviour with less code and fewer moving parts across these lenses:
 
-- Linear flow. Trace how state and control move end to end. Collapse fragmented coordinators, callback plumbing, and synced state mirrors into one clear owner and one-way flow, and compute derived state instead of storing copies.
-- Impossible invalid states. Replace flag bags, nullable pairs, loose strings, and repeated runtime guards with types, unions, schemas, constructors, or boundaries that express only valid states. Name every guard and branch the new shape deletes.
-- No overdefensive guards. Drop validations that an earlier layer already asserts or where downstream code already fails cleanly.
-- Standard idioms. Restate what the code does in plain verbs, compare it against how an experienced practitioner solves the same problem in this stack, and replace bespoke machinery or custom wrappers with standard primitives and patterns.
-- Clean boundaries. Place protocols and responsibilities on the side of each module or package boundary that owns them.
-- No unnecessary abstractions. Remove pass-through layers, speculative abstractions, overly generalized functions, and small single-use helpers.
-- Zero test pollution. Strip hooks, seams, and injections from production code that exist only for tests.
-- Lean tests. Cut tests that duplicate coverage or add too little value for their weight.
+- Minimal concepts and names. Collapse near-duplicate variants, intermediate wrappers, `*Base` fragments, pass-through layers, and single-use types or helpers into the fewest concrete concepts and smallest public surface. Every named thing should be specific and earn its cognitive load.
+- Direct, linear flow. Prefer direct calls, returned values, and natural composition over passed-in callbacks, closure factories, and fragmented coordinators. Keep one clear owner, one-way flow, and computed derived state, reserving callbacks for genuine boundaries such as declarative handlers or standard language primitives.
+- Imperative shell, pure core. Push parsing, validation, side effects, I/O, and dependency wiring to the ingress and egress edges, and place responsibilities on the side of each module boundary that owns them.
+- Trust boundaries and valid-by-design data. Defend and parse untrusted input once at the edge into types, unions, schemas, or constructors that make invalid states unrepresentable. Inside that boundary, trust owned data and delete paranoid guards and impossible-case branches, naming every guard removed.
+- Standard idioms and terms. Restate what the code does in plain verbs, then replace bespoke machinery, custom wrappers, and invented or vague terms with the standard primitives, patterns, and terminology of the field and stack.
+- Production-first API and lean tests. Keep production design, config, parameters, variables, methods, and exports free of anything added for testing. Tests adapt to the production API, never the reverse, and drop tests that duplicate coverage or add little value for their weight.
 
-Ask each subagent to spell out the concrete replacement shape for every proposal, confirm how it preserves observable behaviour, and state what disappears in files, moving parts, guards, or lines. Tell it that finding nothing worth simplifying is a valid result, and to say so rather than invent churn.
+Ask each subagent to spell out the concrete replacement shape for every proposal, confirm how it preserves observable behaviour, note any owned API, schema, or naming changes it implies, and state what disappears in files, named types, exports, moving parts, guards, or lines. Tell it that finding nothing worth simplifying is a valid result, and to say so rather than invent churn.
 
 Done when Neon, Fable, and Astra have all reported across these lenses, with concrete proposals or an explicit finding that none are worth making.
 
@@ -47,7 +45,7 @@ Drop misreads, proposals that break a real behaviour or constraint, defensive gu
 
 Cluster surviving moves by idea rather than by model, and tag each move with the models that raised it. Keep a sharp insight from one model alongside moves where models converged. Fold related moves that point at the same root change into one coherent slice, and order the slices from highest-leverage structural change down to local cleanup.
 
-Set measurable targets for the plan against the step 1 baseline, such as net reduction in lines, files, or moving parts, the exact guards, flags, or wrappers to eliminate, the intended boundary direction, and the verification command staying green.
+Set measurable targets for the plan against the step 1 baseline, such as net reduction in lines, files, exports, named types, or moving parts, the exact guards, flags, or wrappers to eliminate, the intended boundary direction, and the verification command staying green.
 
 When no move survives verification, stop with an empty list instead of padding one.
 
@@ -73,7 +71,7 @@ Done when the recommended plan, its targets against the baseline, its model-attr
 
 Run this step only after I approve the plan or a subset of its moves. Adjust the targets to match the approved moves when I pick a subset.
 
-Implement the approved moves yourself, following the agreed replacement shapes, constraints and targets. Keep tests aligned with the simplified shape instead of reintroducing test-only hooks into production types.
+Implement the approved moves yourself, following the agreed replacement shapes, constraints and targets. Adapt tests to the simplified production shape instead of keeping or adding test-only config, parameters, variables, methods, or exports in production code.
 
 Review the resulting diff against the approved plan and run the verification command from step 1. Measure the updated code against the step 1 baseline and check every target in a compact table with baseline, target, actual, and hit or missed.
 
