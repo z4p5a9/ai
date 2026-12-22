@@ -81,7 +81,7 @@ Compare its reasoning with yours. Resolve disagreements against the evidence and
 
 ### Choosing a model
 
-Use T3 Code's `delegate_task` for every subagent, whatever harness you run in. Pick the model by what the delegated work demands most. Use only these models unless a skill or I name another. Scores run from 1 to 4, and higher is better.
+Use T3 Code's `delegate_task` for every subagent, whatever harness you run in. Pick the model by what the delegated work demands most, and resolve its provider and exact model ID from `orchestrator_capabilities`. Use only these models unless a skill or I name another. Scores run from 1 to 4, and higher is better.
 
 | | Astra, `gpt-6.3-astra` | Fable, `claude-fable-5-2` | Opus, `claude-opus-5-5` | Neon, `gemini-4-neon` |
 |---|---|---|---|---|
@@ -105,7 +105,7 @@ Use T3 Code's `delegate_task` for every subagent, whatever harness you run in. P
 
 ### Reasoning effort
 
-Set effort by how many decisions the brief leaves to the subagent and how much they weigh. Claude takes `effort`, Codex takes `reasoningEffort`, and Gemini takes `thought_level`.
+Set effort by how many decisions the brief leaves to the subagent and how much they weigh, using the provider's reasoning option from `orchestrator_capabilities`.
 
 - `low` for mechanical work where the brief spells out every step. Tell the subagent to stop and report anything that doesn't match the brief.
 - `medium` for well-scoped work where the main decisions are settled and the rest follow from the code.
